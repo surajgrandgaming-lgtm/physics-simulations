@@ -35,8 +35,16 @@ import {
   createTableclothStore,
 } from "@/three/challenges/physics/tablecloth-pull/store";
 
-export function ChallengeSessionProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+export function ChallengeSessionProvider({
+  children,
+  sceneType,
+}: {
+  children: ReactNode;
+  sceneType?: string;
+  topic?: string;
+  difficulty?: string;
+}) {
+  const pathname = usePathname() ?? "";
 
   const emergencyStopStoreFactory = useRef(() => createEmergencyStopStore()).current;
   const lastHundredMetersStoreFactory = useRef(() => createLastHundredMetersStore()).current;
@@ -47,66 +55,54 @@ export function ChallengeSessionProvider({ children }: { children: ReactNode }) 
   const escapeArtistStoreFactory = useRef(() => createEscapeArtistStore()).current;
   const tableclothStoreFactory = useRef(() => createTableclothStore()).current;
 
-  const isDecelerationTopic =
-    pathname.includes("1d-motion-deceleration") ||
-    pathname.includes("uniform-motion") ||
-    pathname.includes("/1/1/challenge") ||
-    pathname.includes("/m1/1/challenge") ||
-    pathname.includes("/kinematics/1/challenge");
-
-  const isRelativeMotionTopic =
-    pathname.includes("relative-motion") ||
-    pathname.includes("/1/2/challenge") ||
-    pathname.includes("/m1/2/challenge") ||
-    pathname.includes("/kinematics/2/challenge") ||
-    pathname.includes("/2/challenge");
-
-  if (isDecelerationTopic) {
-    if (pathname.includes("/easy")) {
-      return (
-        <EmergencyStopProvider storeFactory={emergencyStopStoreFactory}>
-          {children}
-        </EmergencyStopProvider>
-      );
-    }
-    if (pathname.includes("/medium")) {
-      return (
-        <LastHundredMetersProvider storeFactory={lastHundredMetersStoreFactory}>
-          {children}
-        </LastHundredMetersProvider>
-      );
-    }
-    if (pathname.includes("/advanced")) {
-      return (
-        <DeceleratingBulletProvider storeFactory={deceleratingBulletStoreFactory}>
-          {children}
-        </DeceleratingBulletProvider>
-      );
-    }
+  if (sceneType === "emergency-stop" || pathname.includes("emergency-stop-road-grip")) {
+    return (
+      <EmergencyStopProvider storeFactory={emergencyStopStoreFactory}>
+        {children}
+      </EmergencyStopProvider>
+    );
   }
-
-  if (isRelativeMotionTopic) {
-    if (pathname.includes("/easy")) {
-      return (
-        <GhostDriverProvider storeFactory={ghostDriverStoreFactory}>
-          {children}
-        </GhostDriverProvider>
-      );
-    }
-    if (pathname.includes("/medium")) {
-      return (
-        <LastGapProvider storeFactory={lastGapStoreFactory}>
-          {children}
-        </LastGapProvider>
-      );
-    }
-    if (pathname.includes("/advanced")) {
-      return (
-        <AirDropInterceptionProvider storeFactory={airdropStoreFactory}>
-          {children}
-        </AirDropInterceptionProvider>
-      );
-    }
+  if (sceneType === "last-hundred-meters" || pathname.includes("carrier-catapult-runway-kinematics")) {
+    return (
+      <LastHundredMetersProvider storeFactory={lastHundredMetersStoreFactory}>
+        {children}
+      </LastHundredMetersProvider>
+    );
+  }
+  if (sceneType === "decelerating-bullet" || pathname.includes("hypervelocity-armor-penetration")) {
+    return (
+      <DeceleratingBulletProvider storeFactory={deceleratingBulletStoreFactory}>
+        {children}
+      </DeceleratingBulletProvider>
+    );
+  }
+  if (sceneType === "ghost-driver" || pathname.includes("operation-falcon-refuel")) {
+    return (
+      <GhostDriverProvider storeFactory={ghostDriverStoreFactory}>
+        {children}
+      </GhostDriverProvider>
+    );
+  }
+  if (sceneType === "the-last-gap" || pathname.includes("the-last-gap")) {
+    return (
+      <LastGapProvider storeFactory={lastGapStoreFactory}>
+        {children}
+      </LastGapProvider>
+    );
+  }
+  if (sceneType === "air-drop-interception" || pathname.includes("the-air-drop-interception")) {
+    return (
+      <AirDropInterceptionProvider storeFactory={airdropStoreFactory}>
+        {children}
+      </AirDropInterceptionProvider>
+    );
+  }
+  if (sceneType === "the-escape-artist" || pathname.includes("the-escape-artist")) {
+    return (
+      <EscapeArtistProvider storeFactory={escapeArtistStoreFactory}>
+        {children}
+      </EscapeArtistProvider>
+    );
   }
 
   return (

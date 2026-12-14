@@ -2,6 +2,24 @@ import { cache } from "react";
 import physicsData from "@/data/physics.json";
 import { ChallengeConfigSchema, type ChallengeConfig } from "@topcoaching/sim-core/schemas/challenge.schema";
 
+function resolveCanonicalTopic(slug: string): string {
+  switch (slug) {
+    case "uniform-motion":
+    case "the-3-equations-of-constant-acceleration":
+      return "1d-motion-deceleration";
+    case "moving-in-2d-x-and-y-together":
+      return "vectors-river-rain";
+    case "rain-man-river-boat-wind-plane":
+      return "relative-motion";
+    case "projectile-motion-on-flat-ground":
+      return "2d-projectiles";
+    case "projectile-motion-on-a-slope":
+      return "inclined-projectiles";
+    default:
+      return slug;
+  }
+}
+
 export function findTopic(subject: string, moduleSlug: string, topicSlug: string) {
   if (subject !== "physics") return null;
 
@@ -25,16 +43,17 @@ export function findTopic(subject: string, moduleSlug: string, topicSlug: string
 
   if (!mod) return null;
 
-  const canonicalTopic = topicSlug === "uniform-motion" ? "1d-motion-deceleration" : topicSlug;
+  const canonicalTopic = resolveCanonicalTopic(topicSlug);
 
   const topic = mod.topics.find((t) => {
     const slug = t.topicName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    if (slug === canonicalTopic) return true;
-    if (canonicalTopic === "1d-motion-deceleration" && slug.includes("1d-motion")) return true;
-    if (canonicalTopic === "relative-motion" && slug.includes("relative-motion")) return true;
-    if (canonicalTopic === "vectors-river-rain" && (slug.includes("vectors") || slug.includes("rain"))) return true;
-    if ((canonicalTopic === "2d-projectiles" || canonicalTopic === "projectiles") && (slug.includes("projectile") || slug.includes("2d-projectile"))) return true;
-    if ((canonicalTopic === "inclined-projectiles" || canonicalTopic === "inclined") && (slug.includes("inclined") || t.topicId === "5")) return true;
+    if (slug === topicSlug || slug === canonicalTopic) return true;
+    if (canonicalTopic === "path-vs-shortcut" && slug.includes("rest-motion")) return true;
+    if (canonicalTopic === "1d-motion-deceleration" && (slug.includes("1d-motion") || slug.includes("constant-acceleration"))) return true;
+    if (canonicalTopic === "relative-motion" && (slug.includes("relative-motion") || slug.includes("rain-man"))) return true;
+    if (canonicalTopic === "vectors-river-rain" && (slug.includes("vectors") || slug.includes("rain") || slug.includes("moving-in-2d"))) return true;
+    if ((canonicalTopic === "2d-projectiles" || canonicalTopic === "projectiles") && (slug.includes("projectile") || slug.includes("2d-projectile") || slug.includes("flat-ground")) && !slug.includes("inclined") && !slug.includes("slope")) return true;
+    if ((canonicalTopic === "inclined-projectiles" || canonicalTopic === "inclined") && (slug.includes("inclined") || slug.includes("slope"))) return true;
     if ((canonicalTopic === "inertia-nlm-1" || canonicalTopic === "inertia" || canonicalTopic === "asteroid-deflection") && (slug.includes("inertia") || t.topicId === "6")) return true;
     if ((canonicalTopic === "atwood-machines-nlm-2" || canonicalTopic === "atwood-machines" || canonicalTopic.includes("atwood")) && (slug.includes("atwood") || t.topicId === "8")) return true;
     if ((canonicalTopic === "friction-and-banking" || canonicalTopic === "friction-banking" || canonicalTopic.includes("banking") || canonicalTopic.includes("friction")) && (slug.includes("friction") || slug.includes("banking") || t.topicId === "9")) return true;
@@ -80,6 +99,78 @@ export function findTopic(subject: string, moduleSlug: string, topicSlug: string
   return { mod, foundTopic: topic };
 }
 
+const SCENE_DEFAULT_PARAMETERS: Record<string, Record<string, any>> = {
+  "path-vs-shortcut": { rounds: 3 },
+  "emergency-stop": { initialSpeed: 15, safeDistance: 40, roadType: "dry", rounds: 3 },
+  "last-hundred-meters": { initialSpeed: 0, targetTakeoffSpeed: 36, deckLength: 250, minAcceleration: 2.6, maxSafeAcceleration: 5.5, rounds: 3 },
+  "decelerating-bullet": { initialVelocity: 400, block1Thickness: 8, block2Thickness: 6, rounds: 3 },
+  "ghost-driver": { tankerSpeed: 200, initialDistance: 50, requiredHoldTime: 5.0, rounds: 3 },
+  "the-last-gap": { riverWidth: 300, riverSpeed: 3, boatSpeed: 5, targetY: 0, rounds: 3 },
+  "air-drop-interception": { altitude: 125, heliVelocityX: 40, heliVelocityY: 0, boatMotorVelocityX: 15, boatMotorVelocityY: 0, riverVelocityX: 5, riverVelocityY: 0, crosswindVelocityX: 0, crosswindVelocityY: -3, gravity: 9.8 },
+  "umbrella-tilt": { rainSpeedY: 10, windSpeedX: 0, trackDistance: 35, rounds: 3 },
+  "asteroid-deflection": { asteroidMass: 1200, initialSpeed: 30, targetPos: 120, rounds: 3 },
+  "mountain-summit-siege": { launchSpeed: 40, launchAngle: 35, inclineAngle: 15, windX: 0, targetDistance: 120, rounds: 3 },
+  "castle-siege": { launchSpeed: 35, launchAngle: 45, windX: 0, targetDistance: 100, rounds: 3 },
+  "mountain-truck": { truckMass: 5000, slopeAngle: 20, frictionCoeff: 0.4, speed: 15, rounds: 3 },
+  "atwood-elevator": { mass1: 5, mass2: 8, pulleyRadius: 0.5, elevatorAccel: 0, rounds: 3 },
+  "static-breakaway": { pullForce: 50, tableclothMass: 0.5, dishMass: 1.2, frictionCoeff: 0.35, rounds: 3 },
+};
+
+export const getSimulationConfig = cache(
+  async (
+    subject: string,
+    module: string,
+    topicSlug: string,
+    simSlug: string
+  ): Promise<ChallengeConfig> => {
+    if (subject !== "physics") {
+      throw new Error(`Subject "${subject}" is not supported.`);
+    }
+
+    const result = findTopic(subject, module, topicSlug);
+    const foundTopic = result?.foundTopic as any;
+    if (!foundTopic) {
+      throw new Error(`Topic "${topicSlug}" not found in module "${module}".`);
+    }
+
+    const simulations = (foundTopic.simulations || []) as {
+      id: string;
+      name: string;
+      slug: string;
+      title: string;
+      description: string;
+      sceneType: string;
+      simTopic?: string;
+    }[];
+
+    const simEntry = simulations.find((s) => s.slug === simSlug);
+    if (!simEntry) {
+      throw new Error(`Simulation "${simSlug}" not found in topic "${topicSlug}".`);
+    }
+
+    const sceneType = simEntry.sceneType;
+    const parameters = SCENE_DEFAULT_PARAMETERS[sceneType] ?? { rounds: 3 };
+
+    return ChallengeConfigSchema.parse({
+      topicId: simEntry.simTopic ?? topicSlug,
+      difficulty: "easy",
+      title: simEntry.title,
+      description: simEntry.description,
+      sceneType,
+      ageTarget: "Class 9-12 / JEE",
+      parameters,
+      hudWidgets: ["speed-gauge", "live-vt-graph", "status-badge"],
+      formulaReferences: (foundTopic.keyFormulas || []).map((kf: any) => ({
+        label: kf.label,
+        latex: kf.formula,
+      })),
+      objectives: [simEntry.description],
+      successCriteria: { completed: true },
+      hints: ["Adjust controls and observe the live 3D simulation."],
+    });
+  }
+);
+
 export const getChallenge = cache(
   async (
     subject: string,
@@ -91,20 +182,23 @@ export const getChallenge = cache(
       throw new Error(`Subject "${subject}" is not supported.`);
     }
 
-    const canonicalTopic = topic === "uniform-motion" ? "1d-motion-deceleration" : topic;
-    const result = findTopic(subject, module, canonicalTopic);
+    const canonicalTopic = resolveCanonicalTopic(topic);
+    const result = findTopic(subject, module, topic);
     const foundTopic = result?.foundTopic;
 
     if (!foundTopic && canonicalTopic !== "tablecloth-pull") {
       throw new Error(`Topic "${topic}" not found in module "${module}".`);
     }
 
-    const challengeData = (foundTopic as any)?.challenges?.[difficulty];
-    const is1DMotion = canonicalTopic === "1d-motion-deceleration" || canonicalTopic === "uniform-motion" || foundTopic?.topicId === "1";
-    const isRelativeMotion = canonicalTopic === "relative-motion" || foundTopic?.topicId === "2";
-    const isVectors = canonicalTopic === "vectors-river-rain" || foundTopic?.topicId === "3";
-    const isProjectiles = canonicalTopic === "2d-projectiles" || canonicalTopic === "projectiles" || foundTopic?.topicId === "4";
-    const isInclinedProjectiles = canonicalTopic === "inclined-projectiles" || canonicalTopic === "inclined" || foundTopic?.topicId === "5";
+    const challengeData =
+      (foundTopic as any)?.challenges?.[difficulty] ||
+      (foundTopic as any)?.simulations?.find((s: any) => s.difficulty === difficulty);
+    const isPathShortcut = canonicalTopic === "path-vs-shortcut" || canonicalTopic === "rest-motion-distance-displacement";
+    const is1DMotion = canonicalTopic === "1d-motion-deceleration" || canonicalTopic === "uniform-motion";
+    const isRelativeMotion = canonicalTopic === "relative-motion";
+    const isVectors = canonicalTopic === "vectors-river-rain";
+    const isProjectiles = canonicalTopic === "2d-projectiles" || canonicalTopic === "projectiles";
+    const isInclinedProjectiles = canonicalTopic === "inclined-projectiles" || canonicalTopic === "inclined";
     const isInertia = canonicalTopic === "inertia-nlm-1" || canonicalTopic === "inertia" || canonicalTopic === "asteroid-deflection" || foundTopic?.topicId === "6";
     const isAtwood = canonicalTopic === "atwood-machines-nlm-2" || canonicalTopic === "atwood-machines" || canonicalTopic.includes("atwood") || foundTopic?.topicId === "8";
     const isFrictionBanking = canonicalTopic === "friction-and-banking" || canonicalTopic === "friction-banking" || canonicalTopic.includes("banking") || foundTopic?.topicId === "9";
@@ -148,7 +242,10 @@ export const getChallenge = cache(
     let sceneType = "physics-simulation";
     let parameters: Record<string, any> = { difficulty };
 
-    if (is1DMotion) {
+    if (isPathShortcut) {
+      sceneType = "path-vs-shortcut";
+      parameters = { rounds: 3 };
+    } else if (is1DMotion) {
       if (difficulty === "easy") {
         sceneType = "emergency-stop";
         parameters = { initialSpeed: 15, safeDistance: 40, roadType: "dry", rounds: 3 };
@@ -595,9 +692,9 @@ export function getModuleData(subject: string, moduleSlug: string) {
       id: t.topicId,
       name: t.topicName,
       slug,
-      concept: t.coreConcept || "Interactive physics concepts and numerical challenges.",
+      concept: (t as any).coreConcept || "Interactive physics concepts and numerical challenges.",
       has3DSimulation: has3D,
-      challengesCount: Object.keys(t.challenges || {}).length || (has3D ? 3 : 0),
+      challengesCount: Object.keys((t as any).challenges || {}).length || ((t as any).simulations?.length ?? (has3D ? 3 : 0)),
       keyFormulas: (t as any).keyFormulas || [],
     };
   });
@@ -632,7 +729,7 @@ export interface DifficultyChallengeItem {
 
 export function getTopicData(subject: string, moduleSlug: string, topicSlug: string) {
   if (subject !== "physics") return null;
-  const canonicalTopic = topicSlug === "uniform-motion" ? "1d-motion-deceleration" : topicSlug;
+  const canonicalTopic = resolveCanonicalTopic(topicSlug);
   const result = findTopic(subject, moduleSlug, canonicalTopic);
   const foundTopic = result?.foundTopic;
   const mod = result?.mod;
@@ -643,7 +740,7 @@ export function getTopicData(subject: string, moduleSlug: string, topicSlug: str
     foundTopic?.topicName ||
     (canonicalTopic === "tablecloth-pull" ? "Inertia: Tablecloth Pull" : canonicalTopic);
   const concept =
-    foundTopic?.coreConcept ||
+    (foundTopic as any)?.coreConcept ||
     (canonicalTopic === "tablecloth-pull"
       ? "Newton's 1st Law, sudden acceleration & dynamic friction breakaway with Rapier rigidbodies."
       : "Interactive physics concepts and numerical challenges.");

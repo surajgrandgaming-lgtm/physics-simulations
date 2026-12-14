@@ -1,0 +1,699 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import {
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  Play,
+  RotateCcw,
+  CheckCircle2,
+  X,
+  Sparkles,
+} from "lucide-react";
+import {
+  usePathShortcutStore,
+  PATH_SHORTCUT_STAGES,
+  computePathMetrics,
+} from "@/three/challenges/physics/rest-motion-distance-displacement/PathShortcutStore";
+import { challengeAudio } from "@/lib/audio/challengeAudio";
+
+function StageDiagramSVG({ stageId }: { stageId: number }) {
+  if (stageId === 1) {
+    return (
+      <svg viewBox="0 0 360 110" className="w-full max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-2">
+        <line x1="30" y1="75" x2="330" y2="75" stroke="#E2E8F0" strokeWidth="2" />
+        {/* Forward 40m East */}
+        <line x1="40" y1="62" x2="300" y2="62" stroke="#F97316" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Turn & Return 15m West */}
+        <line x1="300" y1="75" x2="202" y2="75" stroke="#F97316" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Cyan Displacement Arrow */}
+        <line x1="40" y1="36" x2="196" y2="36" stroke="#0284C7" strokeWidth="4" strokeLinecap="round" />
+        <polygon points="202,36 192,30 192,42" fill="#0284C7" />
+        {/* Markers */}
+        <circle cx="40" cy="68" r="5" fill="#10B981" />
+        <circle cx="300" cy="68" r="4" fill="#F97316" />
+        <circle cx="202" cy="75" r="5" fill="#0284C7" />
+        <text x="40" y="96" fontSize="10" fontWeight="bold" fill="#065F46" textAnchor="middle">Start (0m)</text>
+        <text x="300" y="96" fontSize="10" fontWeight="bold" fill="#C2410C" textAnchor="middle">40m Turn</text>
+        <text x="202" y="96" fontSize="10" fontWeight="bold" fill="#0369A1" textAnchor="middle">Finish (25m)</text>
+        <text x="121" y="25" fontSize="10" fontWeight="bold" fill="#0284C7" textAnchor="middle">Displacement = 25m East</text>
+      </svg>
+    );
+  }
+  if (stageId === 2) {
+    return (
+      <svg viewBox="0 0 320 150" className="w-full max-w-sm mx-auto bg-white rounded-xl border border-slate-200 p-2">
+        {/* Right-angle legs */}
+        <line x1="60" y1="120" x2="200" y2="120" stroke="#F97316" strokeWidth="3.5" strokeLinecap="round" />
+        <line x1="200" y1="120" x2="200" y2="30" stroke="#F97316" strokeWidth="3.5" strokeLinecap="round" />
+        {/* 90 deg marker */}
+        <polyline points="188,120 188,108 200,108" fill="none" stroke="#94A3B8" strokeWidth="1.5" />
+        {/* Hypotenuse Displacement */}
+        <line x1="60" y1="120" x2="195" y2="34" stroke="#0284C7" strokeWidth="4" strokeLinecap="round" />
+        <polygon points="200,30 189,31 196,41" fill="#0284C7" />
+        <circle cx="60" cy="120" r="5" fill="#10B981" />
+        <circle cx="200" cy="30" r="5" fill="#0284C7" />
+        <text x="130" y="138" fontSize="10" fontWeight="bold" fill="#C2410C" textAnchor="middle">30 m East</text>
+        <text x="242" y="78" fontSize="10" fontWeight="bold" fill="#C2410C" textAnchor="middle">40 m North</text>
+        <text x="108" y="64" fontSize="10" fontWeight="bold" fill="#0284C7" textAnchor="middle" transform="rotate(-33 108 64)">Disp = 50 m</text>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 320 140" className="w-full max-w-sm mx-auto bg-white rounded-xl border border-slate-200 p-2">
+      <circle cx="160" cy="70" r="48" fill="none" stroke="#E2E8F0" strokeWidth="3" />
+      {/* Top half arc (0.5 lap = 220m) */}
+      <path d="M 208 70 A 48 48 0 0 0 112 70" fill="none" stroke="#F97316" strokeWidth="4" strokeLinecap="round" />
+      {/* Diameter Displacement */}
+      <line x1="208" y1="70" x2="118" y2="70" stroke="#0284C7" strokeWidth="4" strokeLinecap="round" />
+      <polygon points="112,70 122,64 122,76" fill="#0284C7" />
+      <circle cx="208" cy="70" r="5" fill="#10B981" />
+      <circle cx="112" cy="70" r="5" fill="#0284C7" />
+      <text x="160" y="14" fontSize="10" fontWeight="bold" fill="#C2410C" textAnchor="middle">Half Lap Arc = 220 m</text>
+      <text x="160" y="90" fontSize="10" fontWeight="bold" fill="#0284C7" textAnchor="middle">Diameter = 2R = 140 m</text>
+      <text x="234" y="74" fontSize="10" fontWeight="bold" fill="#065F46">Start</text>
+      <text x="82" y="74" fontSize="10" fontWeight="bold" fill="#0369A1" textAnchor="end">Finish</text>
+    </svg>
+  );
+}
+
+export function PathShortcutControls({ config: _config }: { config?: any }) {
+  const router = useRouter();
+  const introStep = usePathShortcutStore((s) => s.introStep);
+  const currentStageIdx = usePathShortcutStore((s) => s.currentStageIdx);
+  const selectedValue = usePathShortcutStore((s) => s.selectedValue);
+  const showVictoryModal = usePathShortcutStore((s) => s.showVictoryModal);
+  const showFailedModal = usePathShortcutStore((s) => s.showFailedModal);
+  const showExplanationModal = usePathShortcutStore((s) => s.showExplanationModal);
+
+  const setIntroStep = usePathShortcutStore((s) => s.setIntroStep);
+  const selectOption = usePathShortcutStore((s) => s.selectOption);
+  const submitAnswer = usePathShortcutStore((s) => s.submitAnswer);
+  const nextStage = usePathShortcutStore((s) => s.nextStage);
+  const retryStage = usePathShortcutStore((s) => s.retryStage);
+  const replayLab = usePathShortcutStore((s) => s.replayLab);
+  const setShowExplanationModal = usePathShortcutStore((s) => s.setShowExplanationModal);
+
+  const currentStage = PATH_SHORTCUT_STAGES[currentStageIdx];
+  const metrics = computePathMetrics(currentStageIdx, selectedValue);
+
+  const handleExit = () => {
+    router.push("/physics/kinematics/rest-motion-distance-displacement");
+  };
+
+  return (
+    <div className="w-full h-full pointer-events-none relative font-sans select-none">
+      {/* ── SCREEN 0: MISSION PAGE ────────────────────────────────────────── */}
+      {introStep === "mission" && (
+        <div className="absolute inset-0 z-40 pointer-events-auto flex flex-col justify-between p-3 sm:p-5 bg-white/70 backdrop-blur-sm overflow-y-auto">
+          <div className="w-full flex items-center justify-between shrink-0">
+            <button
+              type="button"
+              onClick={handleExit}
+              className="flex items-center gap-1.5 h-7 sm:h-8 px-3.5 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm transition-all cursor-pointer active:scale-95"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>EXIT</span>
+            </button>
+          </div>
+
+          <div className="max-w-2xl mx-auto my-auto text-center space-y-3 sm:space-y-4 px-4 py-1">
+            <div className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#0284C7]">
+              PATH VS. SHORTCUT
+            </div>
+            <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              <span className="text-[#0284C7]">MISSION:</span> Set the{" "}
+              <span className="text-orange-600">Total Distance</span> so the rover reaches the target{" "}
+              <span className="text-[#0284C7]">Displacement</span>!
+            </h1>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  challengeAudio.playClick();
+                  setIntroStep("instructions");
+                }}
+                className="px-7 sm:px-9 py-2 sm:py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-lg shadow-sky-600/30 inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105 active:scale-95"
+              >
+                <span>NEXT</span>
+                <ChevronRight className="w-4 h-4 text-sky-200" />
+              </button>
+            </div>
+          </div>
+
+          <div className="h-4 shrink-0" />
+        </div>
+      )}
+
+      {/* ── SCREEN 1: INSTRUCTIONS PAGE ───────────────────────────────────── */}
+      {introStep === "instructions" && (
+        <div className="absolute inset-0 z-40 pointer-events-auto flex flex-col justify-between p-3 sm:p-5 bg-white/70 backdrop-blur-sm overflow-y-auto">
+          <div className="w-full flex items-center justify-between shrink-0">
+            <button
+              type="button"
+              onClick={handleExit}
+              className="flex items-center gap-1.5 h-7 sm:h-8 px-3.5 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm transition-all cursor-pointer active:scale-95"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>EXIT</span>
+            </button>
+          </div>
+
+          <div className="max-w-4xl mx-auto my-auto w-full space-y-2.5 sm:space-y-3">
+            <div className="text-center">
+              <h2 className="text-base sm:text-lg font-black text-slate-900">How to Play</h2>
+              <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
+                Compare the orange path trail with the cyan straight shortcut arrow.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                      1
+                    </div>
+                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Check the Target</h3>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600">
+                    Read the turn path and target Displacement.
+                  </p>
+                </div>
+                <div className="w-full h-9 rounded-xl bg-sky-50/80 border border-sky-200/80 flex items-center justify-center px-2">
+                  <span className="font-mono text-[10px] font-bold text-sky-800 whitespace-nowrap">
+                    STAGE 1/3 &bull; Disp = 25m
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                      2
+                    </div>
+                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Set Total Distance</h3>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600">
+                    Slide to set the full distance traveled.
+                  </p>
+                </div>
+                <div className="w-full h-9 rounded-xl bg-sky-50/80 border border-sky-200/80 flex flex-col justify-center px-3 gap-1">
+                  <div className="flex justify-between text-[9px] font-mono font-bold text-sky-800">
+                    <span>Total Dist</span>
+                    <span>55 m</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-sky-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#0284C7] w-1/2 rounded-full" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                      3
+                    </div>
+                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Click Submit</h3>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600">
+                    Compare both lines and hit Submit.
+                  </p>
+                </div>
+                <div className="w-full h-9 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center px-3">
+                  <div className="w-full py-1 rounded-full bg-[#0284C7] text-white font-extrabold text-[10px] text-center uppercase tracking-wider">
+                    Submit
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-amber-50/95 border border-amber-200 rounded-xl px-3 py-1.5 text-center text-[11px] text-amber-950 font-medium">
+              <strong>Tip:</strong> Orange = full path (<strong>Distance</strong>) &bull; Cyan = straight shortcut (<strong>Displacement</strong>).
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5 pt-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                challengeAudio.playClick();
+                setIntroStep("mission");
+              }}
+              className="px-5 py-1.5 rounded-full font-extrabold text-[11px] sm:text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 text-slate-500" />
+              <span>BACK</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                challengeAudio.playClick();
+                setIntroStep("playing");
+              }}
+              className="px-7 py-1.5 rounded-full font-extrabold text-[11px] sm:text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-lg shadow-sky-600/30 flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
+            >
+              <Play className="w-3 h-3 fill-current" />
+              <span>PLAY</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── MAIN GAMEPLAY HUD ─────────────────────────────────────────────── */}
+      {introStep === "playing" && (
+        <>
+          <header className="absolute top-0 left-0 right-0 p-3 sm:p-4 z-20 flex items-center justify-between pointer-events-none gap-2">
+            <button
+              type="button"
+              onClick={handleExit}
+              className="pointer-events-auto flex items-center gap-1.5 px-4 py-1.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm transition-all cursor-pointer active:scale-95"
+            >
+              <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
+              <span>EXIT</span>
+            </button>
+
+            <div className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm font-mono text-[10px] select-none pointer-events-auto flex items-center gap-1.5 whitespace-nowrap">
+              <span className="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200/80">
+                STAGE {currentStage.id}/3
+              </span>
+              <span className="text-slate-600 font-bold hidden sm:inline">
+                {currentStage.fixedLabel}
+              </span>
+              <span className="text-slate-300 hidden sm:inline">•</span>
+              <span className="text-slate-600">
+                Target:{" "}
+                <span className="font-bold text-emerald-700">{currentStage.targetLabel}</span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowExplanationModal(true)}
+              className="pointer-events-auto flex items-center gap-1.5 px-4 py-1.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-md shadow-sky-600/30 transition-all cursor-pointer active:scale-95"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>EXPLANATION</span>
+            </button>
+          </header>
+
+          {/* Minimalist Bottom Slider Input Dock */}
+          <footer className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto w-[92%] max-w-lg flex flex-col items-center">
+            <div className="w-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg rounded-full px-3 sm:px-4 py-1.5 flex flex-row items-center justify-between gap-2.5 sm:gap-3.5 select-none">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[11px] sm:text-xs font-extrabold text-slate-700 whitespace-nowrap">
+                  {currentStage.askLabel}:
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-black text-[#0284C7] min-w-[3.5rem]">
+                  {currentStage.id === 3
+                    ? `${selectedValue.toFixed(2)} ${currentStage.unit}`
+                    : `${selectedValue} ${currentStage.unit}`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-1 min-w-[110px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    challengeAudio.playClick();
+                    const next = Math.max(
+                      currentStage.sliderMin,
+                      Number((selectedValue - currentStage.sliderStep).toFixed(2))
+                    );
+                    selectOption(next);
+                  }}
+                  className="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  min={currentStage.sliderMin}
+                  max={currentStage.sliderMax}
+                  step={currentStage.sliderStep}
+                  value={selectedValue}
+                  onChange={(e) => selectOption(parseFloat(e.target.value))}
+                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#0284C7]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    challengeAudio.playClick();
+                    const next = Math.min(
+                      currentStage.sliderMax,
+                      Number((selectedValue + currentStage.sliderStep).toFixed(2))
+                    );
+                    selectOption(next);
+                  }}
+                  className="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  +
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  challengeAudio.playClick();
+                  submitAnswer();
+                }}
+                className="px-4 sm:px-5 py-1.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-md shadow-sky-600/25 transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+              >
+                SUBMIT
+              </button>
+            </div>
+          </footer>
+        </>
+      )}
+
+      {/* ── MISSION FAILED MODAL ──────────────────────────────────────────── */}
+      {showFailedModal && (
+        <div className="absolute inset-0 z-50 pointer-events-auto flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-2xl border border-rose-200 max-w-md w-full max-h-[92dvh] overflow-y-auto text-center space-y-3 sm:space-y-4">
+            <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto shadow-inner">
+              <X className="w-8 h-8 stroke-[2.5]" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">MISSION FAILED!</h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                Your path did not match the stage target.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1.5 text-left font-mono">
+              <div className="flex items-center justify-between text-slate-700">
+                <span className="font-bold font-sans">Your Distance / Disp:</span>
+                <span className="font-black text-rose-600">
+                  {metrics.distance.toFixed(1)} m / {metrics.displacement.toFixed(1)} m
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-slate-700">
+                <span className="font-bold font-sans">Target Distance / Disp:</span>
+                <span className="font-black text-emerald-600">
+                  {currentStage.targetDistance.toFixed(1)} m / {currentStage.targetDisplacement.toFixed(1)} m
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={retryStage}
+                className="flex items-center gap-1.5 px-6 py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-rose-600 hover:bg-rose-700 text-white shadow-md transition-all cursor-pointer active:scale-95"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Retry</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  usePathShortcutStore.setState({ showFailedModal: false });
+                  setShowExplanationModal(true);
+                }}
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-md transition-all cursor-pointer active:scale-95"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Explanation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── VICTORY MODAL ─────────────────────────────────────────────────── */}
+      {showVictoryModal && (
+        <div className="absolute inset-0 z-50 pointer-events-auto flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-2xl border border-emerald-200 max-w-md w-full max-h-[92dvh] overflow-y-auto text-center space-y-3 sm:space-y-4">
+            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center justify-center gap-1.5">
+                <span>TARGET ACHIEVED!</span>
+                <Sparkles className="w-5 h-5 text-amber-500 fill-amber-400" />
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                Stage {currentStage.id}: {currentStage.title} completed!
+              </p>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1.5 text-left font-mono">
+              <div className="flex items-center justify-between text-slate-700">
+                <span className="font-bold font-sans">Total Distance (Orange):</span>
+                <span className="font-black text-orange-600">{metrics.distance.toFixed(1)} m</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-700">
+                <span className="font-bold font-sans">Displacement (Cyan):</span>
+                <span className="font-black text-sky-700">{metrics.displacement.toFixed(1)} m</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              {currentStageIdx < PATH_SHORTCUT_STAGES.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={nextStage}
+                  className="px-6 py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-md transition-all cursor-pointer active:scale-95"
+                >
+                  Next Stage &gt;
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={replayLab}
+                  className="px-6 py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-md transition-all cursor-pointer active:scale-95"
+                >
+                  Replay Lab ↺
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  usePathShortcutStore.setState({ showVictoryModal: false });
+                  setShowExplanationModal(true);
+                }}
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-md transition-all cursor-pointer active:scale-95"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Explanation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── FULL-SCREEN EXPLANATION MODAL ─────────────────────────────────── */}
+      {showExplanationModal && (
+        <div className="absolute inset-0 z-50 pointer-events-auto flex flex-col justify-between bg-white overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 bg-white shrink-0">
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+                Stage {currentStage.id}: {currentStage.title} — Guide
+              </h2>
+              <p className="text-[10px] text-slate-500 font-medium">
+                {currentStage.fixedLabel} • Target: {currentStage.targetLabel}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowExplanationModal(false)}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] border border-slate-300 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5 text-slate-600" />
+              <span>Close</span>
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 text-slate-700 text-[11px] sm:text-xs leading-relaxed max-w-3xl mx-auto w-full text-left">
+            {currentStage.id === 1 && (
+              <>
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      1
+                    </span>
+                    <span>Why Does Turning Back Change Displacement?</span>
+                  </h3>
+                  <p className="text-slate-600">
+                    When you walk <strong>East (+)</strong> and then turn around and walk <strong>West (&minus;)</strong>, your steps still add up on your odometer (<strong>Distance</strong>), but your reverse steps <strong>cancel out</strong> your forward progress from Start (<strong>Displacement</strong>).
+                  </p>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      2
+                    </span>
+                    <span>1D Formulas for This Stage</span>
+                  </h3>
+                  <StageDiagramSVG stageId={1} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
+                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">Distance = d_east + d_west</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
+                      <div className="font-black text-sky-800 text-xs uppercase">Displacement (Cyan)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">&Delta;x = (+d_east) &minus; d_west</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      3
+                    </span>
+                    <span>Step-by-Step Solution for Stage 1</span>
+                  </h3>
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
+                    <div className="font-bold text-slate-900 font-sans">
+                      Goal: 40 m East, then return West to end at Displacement = 25 m East.
+                    </div>
+                    <div>1. Write the 1D displacement equation: 40 &minus; d_west = 25</div>
+                    <div>2. Solve for d_west: d_west = 40 &minus; 25 = 15 m West</div>
+                    <div>3. Check total Distance: 40 m + 15 m = 55 m</div>
+                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
+                      &rArr; Set slider to 15 m and click SUBMIT!
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {currentStage.id === 2 && (
+              <>
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      1
+                    </span>
+                    <span>2D Motion: Why Use Pythagoras?</span>
+                  </h3>
+                  <p className="text-slate-600">
+                    Moving <strong>East</strong> and then <strong>North</strong> forms a <strong>90&deg; right angle</strong>. The orange path follows the two sides of the triangle, while the cyan <strong>Displacement</strong> arrow is the diagonal shortcut (hypotenuse).
+                  </p>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      2
+                    </span>
+                    <span>2D Formulas for This Stage</span>
+                  </h3>
+                  <StageDiagramSVG stageId={2} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
+                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">Distance = d_east + d_north</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
+                      <div className="font-black text-sky-800 text-xs uppercase">Displacement (Cyan)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">Disp = &radic;(d_east&sup2; + d_north&sup2;)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      3
+                    </span>
+                    <span>Step-by-Step Solution for Stage 2</span>
+                  </h3>
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
+                    <div className="font-bold text-slate-900 font-sans">
+                      Goal: 30 m East, then go North so straight Displacement = 50 m.
+                    </div>
+                    <div>1. Apply Pythagoras: &radic;(30&sup2; + d_north&sup2;) = 50</div>
+                    <div>2. Square both sides: 900 + d_north&sup2; = 2500</div>
+                    <div>3. Solve: d_north&sup2; = 1600 &rArr; d_north = 40 m North</div>
+                    <div>4. Check total Distance: 30 m + 40 m = 70 m</div>
+                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
+                      &rArr; Set slider to 40 m and click SUBMIT!
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {currentStage.id === 3 && (
+              <>
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      1
+                    </span>
+                    <span>Circular Track: Arc Length vs. Chord</span>
+                  </h3>
+                  <p className="text-slate-600">
+                    On a circular track, <strong>Distance</strong> is the curved arc length along the track, while <strong>Displacement</strong> is the straight chord cutting across the circle. Finish a full loop (1.00 lap) and Displacement drops to <strong>0 m</strong>!
+                  </p>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      2
+                    </span>
+                    <span>Circle Formulas for This Stage (R = 70 m)</span>
+                  </h3>
+                  <StageDiagramSVG stageId={3} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
+                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange Arc)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">Distance = Laps &times; 2&pi;R</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
+                      <div className="font-black text-sky-800 text-xs uppercase">Max Displacement (Half Lap)</div>
+                      <div className="font-mono text-xs font-bold text-slate-900">Diameter = 2R = 140 m</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
+                      3
+                    </span>
+                    <span>Step-by-Step Solution for Stage 3</span>
+                  </h3>
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
+                    <div className="font-bold text-slate-900 font-sans">
+                      Goal: Hit Distance = 220 m and Displacement = 140 m on a 70 m radius track.
+                    </div>
+                    <div>1. Full circle circumference = 2 &times; (22/7) &times; 70 = 440 m.</div>
+                    <div>2. Half a lap (0.50 laps) gives Distance = 440 &times; 0.50 = 220 m.</div>
+                    <div>3. Directly opposite Start across the center = 2R = 140 m.</div>
+                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
+                      &rArr; Set slider to 0.50 laps and click SUBMIT!
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="px-4 py-2 border-t border-slate-200 bg-white flex items-center justify-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowExplanationModal(false)}
+              className="px-6 py-1.5 rounded-full font-black text-[11px] uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-sm cursor-pointer active:scale-95"
+            >
+              RESUME CHALLENGE
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

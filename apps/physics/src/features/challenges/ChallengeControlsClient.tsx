@@ -45,6 +45,7 @@ import { MountainSummitControls } from "@/features/challenges/topics/physics/inc
 import { CastleSiegeControls } from "@/features/challenges/topics/physics/2d-projectiles/CastleSiegeControls";
 import { UmbrellaTiltControls } from "@/features/challenges/topics/physics/vectors-river-rain/UmbrellaTiltControls";
 import { ChallengeControlsPanel } from "@/features/challenges/ChallengeControlsPanel";
+import { PathShortcutControls } from "@/features/challenges/topics/physics/rest-motion-distance-displacement/PathShortcutControls";
 import { EmergencyStopControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/EmergencyStopControls";
 import { LastHundredMetersControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/LastHundredMetersControls";
 import { DeceleratingBulletControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/DeceleratingBulletControls";
@@ -223,6 +224,10 @@ export function ChallengeControlsClient({ config }: ChallengeControlsClientProps
 
   if (sceneType === "last-hundred-meters") {
     return <LastHundredMetersControls config={config} />;
+  }
+
+  if (sceneType === "path-vs-shortcut") {
+    return <PathShortcutControls config={config} />;
   }
 
   if (sceneType === "decelerating-bullet") {

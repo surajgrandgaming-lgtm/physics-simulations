@@ -26,7 +26,7 @@ export default async function StandaloneChallengePage({ params }: Props) {
   if (!config) notFound();
 
   return (
-    <ChallengeSessionProvider>
+    <ChallengeSessionProvider topic={config.topicId} difficulty={config.difficulty}>
       <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#060B18] select-none">
         {/* 3D Simulation Canvas (Full Stage Background) */}
         <div className="absolute inset-0 w-full h-full z-0">

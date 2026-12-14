@@ -78,7 +78,10 @@ export default async function ModulePage({ params }: Props) {
                         {topic.topicName}
                       </h3>
                       <p className="text-slate-400 text-xs sm:text-sm leading-relaxed line-clamp-2">
-                        {topic.coreConcept}
+                        {(topic as any).coreConcept ||
+                          ((topic as any).simulations
+                            ? `${(topic as any).simulations.length} interactive 3D simulation${(topic as any).simulations.length === 1 ? "" : "s"}`
+                            : "Interactive 3D physics simulations")}
                       </p>
                     </div>
 

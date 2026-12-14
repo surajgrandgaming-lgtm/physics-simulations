@@ -579,6 +579,17 @@ const BohrModelScene = dynamic(
   }
 );
 
+const PathShortcutScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/rest-motion-distance-displacement/PathShortcutScene"
+    ).then((mod) => mod.PathShortcutScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const NuclearPhysicsScene = dynamic(
   () =>
     import(
@@ -960,6 +971,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <LastHundredMetersScene config={config} />
+      </div>
+    );
+  }
+
+  if (sceneType === "path-vs-shortcut") {
+    return (
+      <div className="w-full h-full">
+        <PathShortcutScene config={config} />
       </div>
     );
   }

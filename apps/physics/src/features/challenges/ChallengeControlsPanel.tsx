@@ -11,12 +11,11 @@ interface Props {
 export function ChallengeControlsPanel({ config, title, description }: Props) {
   const [paramValue, setParamValue] = useState(30);
 
-  const challengeTitle = title || config?.title || "Interactive Physics Challenge";
+  const challengeTitle = title || config?.title || "Interactive Physics Simulation";
   const challengeDesc =
     description ||
     config?.description ||
     "Adjust parameters to observe and solve the interactive physics simulation.";
-  const difficulty = config?.difficulty || "standard";
   const objectives = config?.objectives || [challengeDesc];
   const hints = config?.hints || [];
 
@@ -25,7 +24,7 @@ export function ChallengeControlsPanel({ config, title, description }: Props) {
       <div>
         <h3 className="font-bold text-white text-lg mb-1">{challengeTitle}</h3>
         <p className="text-xs text-cyan-400 uppercase tracking-wider font-mono mb-2">
-          {difficulty} difficulty
+          3D Physics Simulation
         </p>
         <p className="text-sm text-slate-300 leading-relaxed">{challengeDesc}</p>
       </div>
