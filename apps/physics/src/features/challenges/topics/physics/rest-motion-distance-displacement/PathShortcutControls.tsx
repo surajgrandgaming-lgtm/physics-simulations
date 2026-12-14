@@ -18,6 +18,7 @@ import {
   computePathMetrics,
 } from "@/three/challenges/physics/rest-motion-distance-displacement/PathShortcutStore";
 import { challengeAudio } from "@/lib/audio/challengeAudio";
+import { exitSimulation } from "@/lib/mobileBridge";
 
 function StageDiagramSVG({ stageId }: { stageId: number }) {
   if (stageId === 1) {
@@ -100,7 +101,9 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
   const metrics = computePathMetrics(currentStageIdx, selectedValue);
 
   const handleExit = () => {
-    router.push("/physics/kinematics/rest-motion-distance-displacement");
+    if (!exitSimulation()) {
+      router.push("/physics/kinematics/rest-motion-distance-displacement");
+    }
   };
 
   return (
@@ -162,90 +165,90 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
             </button>
           </div>
 
-          <div className="max-w-4xl mx-auto my-auto w-full space-y-2.5 sm:space-y-3">
-            <div className="text-center">
-              <h2 className="text-base sm:text-lg font-black text-slate-900">How to Play</h2>
-              <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
+          <div className="max-w-5xl mx-auto my-auto w-full space-y-3 sm:space-y-4 px-1">
+            <div className="text-center space-y-0.5">
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900">How to Play</h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
                 Compare the orange path trail with the cyan straight shortcut arrow.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-xs shrink-0">
                       1
                     </div>
-                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Check the Target</h3>
+                    <h3 className="font-extrabold text-sm text-slate-900">Check the Target</h3>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Read the turn path and target Displacement.
                   </p>
                 </div>
-                <div className="w-full h-9 rounded-xl bg-sky-50/80 border border-sky-200/80 flex items-center justify-center px-2">
-                  <span className="font-mono text-[10px] font-bold text-sky-800 whitespace-nowrap">
+                <div className="w-full h-11 rounded-xl bg-sky-50/80 border border-sky-200/80 flex items-center justify-center px-2.5">
+                  <span className="font-mono text-[11px] font-bold text-sky-800 whitespace-nowrap">
                     STAGE 1/3 &bull; Disp = 25m
                   </span>
                 </div>
               </div>
 
-              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-xs shrink-0">
                       2
                     </div>
-                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Set Total Distance</h3>
+                    <h3 className="font-extrabold text-sm text-slate-900">Set Total Distance</h3>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Slide to set the full distance traveled.
                   </p>
                 </div>
-                <div className="w-full h-9 rounded-xl bg-sky-50/80 border border-sky-200/80 flex flex-col justify-center px-3 gap-1">
-                  <div className="flex justify-between text-[9px] font-mono font-bold text-sky-800">
+                <div className="w-full h-11 rounded-xl bg-sky-50/80 border border-sky-200/80 flex flex-col justify-center px-3 gap-1.5">
+                  <div className="flex justify-between text-[10px] font-mono font-bold text-sky-800">
                     <span>Total Dist</span>
                     <span>55 m</span>
                   </div>
-                  <div className="w-full h-1.5 bg-sky-200 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-sky-200 rounded-full overflow-hidden">
                     <div className="h-full bg-[#0284C7] w-1/2 rounded-full" />
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white/95 rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+              <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-5 h-5 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-[11px] shrink-0">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-md bg-[#0284C7] text-white flex items-center justify-center font-black text-xs shrink-0">
                       3
                     </div>
-                    <h3 className="font-extrabold text-xs sm:text-sm text-slate-900">Click Submit</h3>
+                    <h3 className="font-extrabold text-sm text-slate-900">Click Submit</h3>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 leading-snug">
                     Compare both lines and hit Submit.
                   </p>
                 </div>
-                <div className="w-full h-9 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center px-3">
-                  <div className="w-full py-1 rounded-full bg-[#0284C7] text-white font-extrabold text-[10px] text-center uppercase tracking-wider">
+                <div className="w-full h-11 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center px-3">
+                  <div className="w-full py-1.5 rounded-full bg-[#0284C7] text-white font-extrabold text-[11px] text-center uppercase tracking-wider">
                     Submit
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-amber-50/95 border border-amber-200 rounded-xl px-3 py-1.5 text-center text-[11px] text-amber-950 font-medium">
+            <div className="bg-amber-50/95 border border-amber-200 rounded-xl px-4 py-2 text-center text-xs text-amber-950 font-medium">
               <strong>Tip:</strong> Orange = full path (<strong>Distance</strong>) &bull; Cyan = straight shortcut (<strong>Displacement</strong>).
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-2.5 pt-1 shrink-0">
+          <div className="flex items-center justify-center gap-3 pt-1 pb-0.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 challengeAudio.playClick();
                 setIntroStep("mission");
               }}
-              className="px-5 py-1.5 rounded-full font-extrabold text-[11px] sm:text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm flex items-center gap-1 cursor-pointer active:scale-95"
+              className="px-6 sm:px-7 py-2 rounded-full font-extrabold text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
             >
               <ChevronLeft className="w-3.5 h-3.5 text-slate-500" />
               <span>BACK</span>
@@ -256,9 +259,9 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
                 challengeAudio.playClick();
                 setIntroStep("playing");
               }}
-              className="px-7 py-1.5 rounded-full font-extrabold text-[11px] sm:text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-lg shadow-sky-600/30 flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
+              className="px-8 sm:px-9 py-2 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-lg shadow-sky-600/30 flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
             >
-              <Play className="w-3 h-3 fill-current" />
+              <Play className="w-3.5 h-3.5 fill-current" />
               <span>PLAY</span>
             </button>
           </div>
