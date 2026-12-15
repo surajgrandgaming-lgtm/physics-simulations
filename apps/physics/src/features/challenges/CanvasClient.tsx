@@ -579,6 +579,17 @@ const BohrModelScene = dynamic(
   }
 );
 
+const AverageSpeedScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/speed-velocity-steady-motion/AverageSpeedScene"
+    ).then((mod) => mod.AverageSpeedScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const PathShortcutScene = dynamic(
   () =>
     import(
@@ -971,6 +982,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <LastHundredMetersScene config={config} />
+      </div>
+    );
+  }
+
+  if (sceneType === "average-speed-lab") {
+    return (
+      <div className="w-full h-full">
+        <AverageSpeedScene config={config} />
       </div>
     );
   }

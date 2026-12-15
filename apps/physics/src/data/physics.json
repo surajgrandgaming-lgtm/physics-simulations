@@ -23,7 +23,17 @@
         {
           "topicId": "2",
           "topicName": "Speed, Velocity & Steady Motion",
-          "simulations": []
+          "simulations": [
+            {
+              "id": "sim-1",
+              "name": "Simulation 1",
+              "slug": "average-speed-lab",
+              "title": "Average Speed & Velocity Lab",
+              "description": "Master km/h to m/s unit conversion, the uphill-downhill average speed trap, and rest-stop average speed on a 3D road & hill track.",
+              "sceneType": "average-speed-lab",
+              "simTopic": "average-speed-lab"
+            }
+          ]
         },
         {
           "topicId": "3",
