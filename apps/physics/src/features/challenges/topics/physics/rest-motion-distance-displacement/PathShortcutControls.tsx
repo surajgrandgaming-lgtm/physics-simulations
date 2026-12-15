@@ -85,6 +85,7 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
   const introStep = usePathShortcutStore((s) => s.introStep);
   const currentStageIdx = usePathShortcutStore((s) => s.currentStageIdx);
   const selectedValue = usePathShortcutStore((s) => s.selectedValue);
+  const isAnimating = usePathShortcutStore((s) => s.isAnimating);
   const showVictoryModal = usePathShortcutStore((s) => s.showVictoryModal);
   const showFailedModal = usePathShortcutStore((s) => s.showFailedModal);
   const showExplanationModal = usePathShortcutStore((s) => s.showExplanationModal);
@@ -361,13 +362,14 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
 
               <button
                 type="button"
+                disabled={isAnimating}
                 onClick={() => {
                   challengeAudio.playClick();
                   submitAnswer();
                 }}
-                className="px-4 sm:px-5 py-1.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-md shadow-sky-600/25 transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="px-4 sm:px-5 py-1.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] disabled:opacity-60 text-white shadow-md shadow-sky-600/25 transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
               >
-                SUBMIT
+                {isAnimating ? "RUNNING..." : "SUBMIT"}
               </button>
             </div>
           </footer>
@@ -515,172 +517,248 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 text-slate-700 text-[11px] sm:text-xs leading-relaxed max-w-3xl mx-auto w-full text-left">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 text-slate-700 text-xs leading-relaxed max-w-3xl mx-auto w-full text-left bg-slate-50/60">
             {currentStage.id === 1 && (
               <>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      1
-                    </span>
-                    <span>Why Does Turning Back Change Displacement?</span>
-                  </h3>
-                  <p className="text-slate-600">
-                    When you walk <strong>East (+)</strong> and then turn around and walk <strong>West (&minus;)</strong>, your steps still add up on your odometer (<strong>Distance</strong>), but your reverse steps <strong>cancel out</strong> your forward progress from Start (<strong>Displacement</strong>).
-                  </p>
+                {/* 1. Challenge Objective */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <Sparkles className="w-4 h-4 text-cyan-600" />
+                    <span>CHALLENGE OBJECTIVE</span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-1.5">
+                    <div className="text-sm font-bold text-slate-900 leading-snug">
+                      🎯 <span className="text-cyan-800 font-mono">Target:</span> End at Displacement = 25 m East
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      Drive 40 m East, then turn West. Set the Total Distance (including the 40 m East leg) so the car finishes 25 m East of Start.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      2
-                    </span>
-                    <span>1D Formulas for This Stage</span>
-                  </h3>
-                  <StageDiagramSVG stageId={1} />
+                {/* 2. Governing Physics Formulas */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <BookOpen className="w-4 h-4 text-cyan-600" />
+                    <span>GOVERNING PHYSICS FORMULAS</span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
-                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">Distance = d_east + d_west</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">Total Distance (Scalar)</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        Distance = d_east + d_west
+                      </div>
+                      <p className="text-[11px] text-slate-600">Every step adds up regardless of direction.</p>
                     </div>
-                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
-                      <div className="font-black text-sky-800 text-xs uppercase">Displacement (Cyan)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">&Delta;x = (+d_east) &minus; d_west</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">Net Displacement (Vector)</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        &Delta;x = (+d_east) &minus; d_west
+                      </div>
+                      <p className="text-[11px] text-slate-600">Opposite directions cancel out from Start.</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      3
-                    </span>
-                    <span>Step-by-Step Solution for Stage 1</span>
-                  </h3>
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
-                    <div className="font-bold text-slate-900 font-sans">
-                      Goal: 40 m East, then return West to end at Displacement = 25 m East.
+                {/* 3. Visual Diagram */}
+                <div className="flex flex-col gap-2">
+                  <div className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">
+                    VISUAL DIAGRAM
+                  </div>
+                  <StageDiagramSVG stageId={1} />
+                </div>
+
+                {/* 4. Step-by-Step Mathematical Derivation */}
+                <div className="flex flex-col gap-2.5">
+                  <div className="text-xs font-mono font-bold text-emerald-800 uppercase tracking-wider">
+                    STEP-BY-STEP MATHEMATICAL DERIVATION
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 1</span>
+                      <span className="font-bold text-slate-900 text-xs">Find the Westward Return Leg</span>
                     </div>
-                    <div>1. Write the 1D displacement equation: 40 &minus; d_west = 25</div>
-                    <div>2. Solve for d_west: d_west = 40 &minus; 25 = 15 m West</div>
-                    <div>3. Check total Distance: 40 m + 15 m = 55 m</div>
-                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
-                      &rArr; Set slider to 15 m and click SUBMIT!
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      40 &minus; d_west = 25 &nbsp;&rArr;&nbsp; d_west = 15 m West
                     </div>
                   </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 2</span>
+                      <span className="font-bold text-slate-900 text-xs">Add Both Legs for Total Distance</span>
+                    </div>
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      Total Distance = 40 m + 15 m = 55 m
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Physics Takeaway */}
+                <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 p-3.5 text-xs text-emerald-950 font-medium">
+                  <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 mb-1">
+                    PHYSICS TAKEAWAY
+                  </div>
+                  Set Total Distance to <strong>55 m</strong>. Whenever an object reverses direction, <strong>Distance &gt; |Displacement|</strong>.
                 </div>
               </>
             )}
 
             {currentStage.id === 2 && (
               <>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      1
-                    </span>
-                    <span>2D Motion: Why Use Pythagoras?</span>
-                  </h3>
-                  <p className="text-slate-600">
-                    Moving <strong>East</strong> and then <strong>North</strong> forms a <strong>90&deg; right angle</strong>. The orange path follows the two sides of the triangle, while the cyan <strong>Displacement</strong> arrow is the diagonal shortcut (hypotenuse).
-                  </p>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <Sparkles className="w-4 h-4 text-cyan-600" />
+                    <span>CHALLENGE OBJECTIVE</span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-1.5">
+                    <div className="text-sm font-bold text-slate-900 leading-snug">
+                      🎯 <span className="text-cyan-800 font-mono">Target:</span> Achieve straight Displacement = 50 m
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      Drive 30 m East, then turn North. Set the Total Distance so the straight-line shortcut from Start is 50 m.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      2
-                    </span>
-                    <span>2D Formulas for This Stage</span>
-                  </h3>
-                  <StageDiagramSVG stageId={2} />
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <BookOpen className="w-4 h-4 text-cyan-600" />
+                    <span>GOVERNING PHYSICS FORMULAS</span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
-                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">Distance = d_east + d_north</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">Total Distance</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        Distance = d_east + d_north
+                      </div>
+                      <p className="text-[11px] text-slate-600">Sum of both perpendicular road legs.</p>
                     </div>
-                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
-                      <div className="font-black text-sky-800 text-xs uppercase">Displacement (Cyan)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">Disp = &radic;(d_east&sup2; + d_north&sup2;)</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">2D Displacement (Pythagoras)</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        Disp = &radic;(d_east&sup2; + d_north&sup2;)
+                      </div>
+                      <p className="text-[11px] text-slate-600">Straight hypotenuse between Start and Finish.</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      3
-                    </span>
-                    <span>Step-by-Step Solution for Stage 2</span>
-                  </h3>
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
-                    <div className="font-bold text-slate-900 font-sans">
-                      Goal: 30 m East, then go North so straight Displacement = 50 m.
+                <div className="flex flex-col gap-2">
+                  <div className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">
+                    VISUAL DIAGRAM
+                  </div>
+                  <StageDiagramSVG stageId={2} />
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <div className="text-xs font-mono font-bold text-emerald-800 uppercase tracking-wider">
+                    STEP-BY-STEP MATHEMATICAL DERIVATION
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 1</span>
+                      <span className="font-bold text-slate-900 text-xs">Solve for North Leg via Pythagoras</span>
                     </div>
-                    <div>1. Apply Pythagoras: &radic;(30&sup2; + d_north&sup2;) = 50</div>
-                    <div>2. Square both sides: 900 + d_north&sup2; = 2500</div>
-                    <div>3. Solve: d_north&sup2; = 1600 &rArr; d_north = 40 m North</div>
-                    <div>4. Check total Distance: 30 m + 40 m = 70 m</div>
-                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
-                      &rArr; Set slider to 40 m and click SUBMIT!
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      30&sup2; + d_north&sup2; = 50&sup2; &nbsp;&rArr;&nbsp; d_north = &radic;(2500 &minus; 900) = 40 m
                     </div>
                   </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 2</span>
+                      <span className="font-bold text-slate-900 text-xs">Calculate Total Distance</span>
+                    </div>
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      Total Distance = 30 m + 40 m = 70 m
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 p-3.5 text-xs text-emerald-950 font-medium">
+                  <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 mb-1">
+                    PHYSICS TAKEAWAY
+                  </div>
+                  Set Total Distance to <strong>70 m</strong> (classic 3-4-5 right triangle: 30 m East + 40 m North = 50 m shortcut).
                 </div>
               </>
             )}
 
             {currentStage.id === 3 && (
               <>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      1
-                    </span>
-                    <span>Circular Track: Arc Length vs. Chord</span>
-                  </h3>
-                  <p className="text-slate-600">
-                    On a circular track, <strong>Distance</strong> is the curved arc length along the track, while <strong>Displacement</strong> is the straight chord cutting across the circle. Finish a full loop (1.00 lap) and Displacement drops to <strong>0 m</strong>!
-                  </p>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <Sparkles className="w-4 h-4 text-cyan-600" />
+                    <span>CHALLENGE OBJECTIVE</span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-1.5">
+                    <div className="text-sm font-bold text-slate-900 leading-snug">
+                      🎯 <span className="text-cyan-800 font-mono">Target:</span> Distance = 220 m &amp; Displacement = 140 m
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      On a circular track of radius R = 70 m, set the Total Distance to reach directly across the circle from Start.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      2
-                    </span>
-                    <span>Circle Formulas for This Stage (R = 70 m)</span>
-                  </h3>
-                  <StageDiagramSVG stageId={3} />
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
+                    <BookOpen className="w-4 h-4 text-cyan-600" />
+                    <span>GOVERNING PHYSICS FORMULAS</span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-white rounded-xl p-3 border border-orange-200 space-y-1">
-                      <div className="font-black text-orange-800 text-xs uppercase">Distance (Orange Arc)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">Distance = Laps &times; 2&pi;R</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">Circumference</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        C = 2&pi;R = 440 m
+                      </div>
+                      <p className="text-[11px] text-slate-600">Full loop distance using &pi; = 22/7 and R = 70 m.</p>
                     </div>
-                    <div className="bg-white rounded-xl p-3 border border-sky-200 space-y-1">
-                      <div className="font-black text-sky-800 text-xs uppercase">Max Displacement (Half Lap)</div>
-                      <div className="font-mono text-xs font-bold text-slate-900">Diameter = 2R = 140 m</div>
+                    <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col gap-1.5 shadow-sm">
+                      <div className="text-[11px] font-bold uppercase text-cyan-800 font-mono">Half-Lap Displacement</div>
+                      <div className="font-mono text-xs font-black text-slate-900 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        Diameter = 2R = 140 m
+                      </div>
+                      <p className="text-[11px] text-slate-600">Maximum straight-line separation across the circle.</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black shrink-0">
-                      3
-                    </span>
-                    <span>Step-by-Step Solution for Stage 3</span>
-                  </h3>
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5 text-xs text-emerald-950 font-mono">
-                    <div className="font-bold text-slate-900 font-sans">
-                      Goal: Hit Distance = 220 m and Displacement = 140 m on a 70 m radius track.
+                <div className="flex flex-col gap-2">
+                  <div className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">
+                    VISUAL DIAGRAM
+                  </div>
+                  <StageDiagramSVG stageId={3} />
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  <div className="text-xs font-mono font-bold text-emerald-800 uppercase tracking-wider">
+                    STEP-BY-STEP MATHEMATICAL DERIVATION
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 1</span>
+                      <span className="font-bold text-slate-900 text-xs">Half-Circle Arc Distance</span>
                     </div>
-                    <div>1. Full circle circumference = 2 &times; (22/7) &times; 70 = 440 m.</div>
-                    <div>2. Half a lap (0.50 laps) gives Distance = 440 &times; 0.50 = 220 m.</div>
-                    <div>3. Directly opposite Start across the center = 2R = 140 m.</div>
-                    <div className="font-extrabold text-emerald-800 text-sm pt-1 font-sans">
-                      &rArr; Set slider to 0.50 laps and click SUBMIT!
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      Distance = &pi;R = (22/7) &times; 70 = 220 m
                     </div>
                   </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-3.5 shadow-sm space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-[10px]">STEP 2</span>
+                      <span className="font-bold text-slate-900 text-xs">Verify Straight Diameter</span>
+                    </div>
+                    <div className="font-mono text-xs font-bold text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                      Displacement = 2R = 2 &times; 70 = 140 m
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 p-3.5 text-xs text-emerald-950 font-medium">
+                  <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-800 mb-1">
+                    PHYSICS TAKEAWAY
+                  </div>
+                  Set Total Distance to <strong>220 m</strong> (0.5 lap). A full lap (440 m) returns to Start and makes Displacement = <strong>0 m</strong>!
                 </div>
               </>
             )}

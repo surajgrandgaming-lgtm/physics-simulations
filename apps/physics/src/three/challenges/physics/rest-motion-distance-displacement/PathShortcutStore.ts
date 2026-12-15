@@ -116,6 +116,8 @@ interface PathShortcutState {
   selectedValue: number;
   progress: number; // 0..1 animation progress along current path
   isAnimating: boolean;
+  hasSubmitted: boolean;
+  finishWaitTime: number;
   showVictoryModal: boolean;
   showFailedModal: boolean;
   showExplanationModal: boolean;
@@ -123,6 +125,8 @@ interface PathShortcutState {
   setIntroStep: (step: "mission" | "instructions" | "playing") => void;
   selectOption: (value: number) => void;
   setProgress: (p: number) => void;
+  setFinishWaitTime: (t: number) => void;
+  completeRunWithModal: () => void;
   setIsAnimating: (anim: boolean) => void;
   submitAnswer: () => void;
   nextStage: () => void;
@@ -135,27 +139,50 @@ export const usePathShortcutStore = create<PathShortcutState>((set, get) => ({
   introStep: "mission",
   currentStageIdx: 0,
   selectedValue: PATH_SHORTCUT_STAGES[0].defaultValue,
-  progress: 1,
+  progress: 0,
   isAnimating: false,
+  hasSubmitted: false,
+  finishWaitTime: 0,
   showVictoryModal: false,
   showFailedModal: false,
   showExplanationModal: false,
 
-  setIntroStep: (step) => set({ introStep: step }),
+  setIntroStep: (step) =>
+    set({
+      introStep: step,
+      progress: 0,
+      isAnimating: false,
+      hasSubmitted: false,
+      finishWaitTime: 0,
+    }),
 
   selectOption: (value) =>
     set({
       selectedValue: value,
-      progress: 1,
+      progress: 0,
       isAnimating: false,
+      hasSubmitted: false,
+      finishWaitTime: 0,
       showVictoryModal: false,
       showFailedModal: false,
     }),
 
   setProgress: (p) => set({ progress: p }),
+  setFinishWaitTime: (t) => set({ finishWaitTime: t }),
   setIsAnimating: (anim) => set({ isAnimating: anim }),
 
   submitAnswer: () => {
+    set({
+      progress: 0,
+      finishWaitTime: 0,
+      hasSubmitted: true,
+      isAnimating: true,
+      showVictoryModal: false,
+      showFailedModal: false,
+    });
+  },
+
+  completeRunWithModal: () => {
     const { currentStageIdx, selectedValue } = get();
     const stage = PATH_SHORTCUT_STAGES[currentStageIdx];
     const metrics = computePathMetrics(currentStageIdx, selectedValue);
@@ -166,6 +193,8 @@ export const usePathShortcutStore = create<PathShortcutState>((set, get) => ({
     set({
       progress: 1,
       isAnimating: false,
+      hasSubmitted: false,
+      finishWaitTime: 0,
       showVictoryModal: isCorrect,
       showFailedModal: !isCorrect,
     });
@@ -177,7 +206,9 @@ export const usePathShortcutStore = create<PathShortcutState>((set, get) => ({
       currentStageIdx: nextIdx,
       selectedValue: PATH_SHORTCUT_STAGES[nextIdx].defaultValue,
       progress: 0,
-      isAnimating: true,
+      finishWaitTime: 0,
+      hasSubmitted: false,
+      isAnimating: false,
       showVictoryModal: false,
       showFailedModal: false,
     });
@@ -188,7 +219,9 @@ export const usePathShortcutStore = create<PathShortcutState>((set, get) => ({
     set({
       selectedValue: PATH_SHORTCUT_STAGES[idx].defaultValue,
       progress: 0,
-      isAnimating: true,
+      finishWaitTime: 0,
+      hasSubmitted: false,
+      isAnimating: false,
       showFailedModal: false,
     });
   },
@@ -198,7 +231,9 @@ export const usePathShortcutStore = create<PathShortcutState>((set, get) => ({
       currentStageIdx: 0,
       selectedValue: PATH_SHORTCUT_STAGES[0].defaultValue,
       progress: 0,
-      isAnimating: true,
+      finishWaitTime: 0,
+      hasSubmitted: false,
+      isAnimating: false,
       showVictoryModal: false,
       showFailedModal: false,
     }),
