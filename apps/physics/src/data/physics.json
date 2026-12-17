@@ -38,7 +38,17 @@
         {
           "topicId": "3",
           "topicName": "Acceleration: Speeding Up, Slowing Down & Turning",
-          "simulations": []
+          "simulations": [
+            {
+              "id": "sim-1",
+              "name": "Simulation 1",
+              "slug": "three-accelerators",
+              "title": "Three Accelerators: Gas, Brake & Curve",
+              "description": "See how gas, brake, and steering all change velocity—explore speeding up, negative acceleration in reverse, and centripetal turning acceleration.",
+              "sceneType": "three-accelerators",
+              "simTopic": "three-accelerators"
+            }
+          ]
         },
         {
           "topicId": "4",

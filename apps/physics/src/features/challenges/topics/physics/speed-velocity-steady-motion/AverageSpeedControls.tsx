@@ -101,46 +101,53 @@ export function AverageSpeedControls({ config: _config }: { config?: any }) {
 
   return (
     <div className="w-full h-full pointer-events-none relative font-sans select-none">
-      {/* ── SCREEN 0: MISSION PAGE ────────────────────────────────────────── */}
+      {/* ── SCREEN 0: MISSION PAGE (Light-theme GameHUDContainer layout) ──── */}
       {introStep === "mission" && (
-        <div className="absolute inset-0 z-40 pointer-events-auto flex flex-col justify-between p-3 sm:p-5 bg-white/70 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full flex items-center justify-between shrink-0">
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-2.5 sm:gap-5 max-lg:landscape:gap-1.5 pointer-events-auto p-2 sm:p-4 max-lg:landscape:p-2 overflow-y-auto">
+          <div className="absolute inset-0 backdrop-blur-md bg-white/70" />
+
+          <div className="absolute top-2.5 sm:top-4 left-2.5 sm:left-4 z-20">
             <button
               type="button"
               onClick={handleExit}
-              className="flex items-center gap-1.5 h-7 sm:h-8 px-3.5 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-wider bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 shadow-sm transition-all cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 font-mono font-black text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer"
             >
-              <ChevronLeft className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />
               <span>EXIT</span>
             </button>
           </div>
 
-          <div className="max-w-2xl mx-auto my-auto text-center space-y-3 sm:space-y-4 px-4 py-1">
-            <div className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-widest text-[#0284C7]">
-              AVERAGE SPEED &amp; VELOCITY LAB
-            </div>
-            <h1 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              <span className="text-[#0284C7]">MISSION:</span> Master{" "}
-              <span className="text-orange-600">Unit Conversion</span> and{" "}
-              <span className="text-[#0284C7]">True Average Speed</span>!
-            </h1>
+          <div className="relative z-10 flex flex-col items-center gap-3 sm:gap-6 max-lg:landscape:gap-1.5 text-center px-4 sm:px-8 max-w-4xl w-full my-auto">
+            <p className="text-xs sm:text-lg md:text-xl max-lg:landscape:text-xs font-mono tracking-[0.2em] sm:tracking-[0.35em] max-lg:landscape:tracking-[0.2em] uppercase text-[#0284C7] font-extrabold">
+              Average Speed &amp; Velocity Lab
+            </p>
+            <p className="text-2xl xs:text-3xl sm:text-5xl max-lg:landscape:text-xl font-black text-slate-900 leading-snug max-lg:landscape:leading-tight max-w-4xl px-2">
+              <span className="text-[#0284C7] mr-2 sm:mr-3 inline text-base xs:text-xl sm:text-3xl max-lg:landscape:text-base font-black">
+                MISSION:
+              </span>
+              Cross the finish line in the exact target time by mastering unit conversion and true average speed!
+            </p>
 
-            <div>
-              <button
-                type="button"
-                onClick={() => {
-                  challengeAudio.playClick();
-                  setIntroStep("instructions");
-                }}
-                className="px-7 sm:px-9 py-2 sm:py-2.5 rounded-full font-extrabold text-xs uppercase tracking-wider bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-lg shadow-sky-600/30 inline-flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105 active:scale-95"
-              >
-                <span>NEXT</span>
-                <ChevronRight className="w-4 h-4 text-sky-200" />
-              </button>
+            <div className="my-1 sm:my-2 max-lg:landscape:my-0.5 max-w-xs sm:max-w-sm w-full flex items-center justify-center">
+              <img
+                src="https://topcoaching.b-cdn.net/Physics/Kinematics/Speed%2C%20Velocity%20%26%20Steady%20Motion/simulations/simulation%201/mission.webp"
+                alt="Average Speed Mission"
+                className="max-h-32 sm:max-h-48 max-lg:landscape:max-h-24 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
+              />
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                challengeAudio.playClick();
+                setIntroStep("instructions");
+              }}
+              className="mt-2.5 sm:mt-4 max-lg:landscape:mt-1.5 px-8 sm:px-14 max-lg:landscape:px-8 py-2.5 sm:py-4 max-lg:landscape:py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-mono font-bold text-xs sm:text-base max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-sky-600/30 flex items-center gap-2 cursor-pointer"
+            >
+              <span>NEXT</span>
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-sky-200" />
+            </button>
           </div>
-
-          <div className="h-4 shrink-0" />
         </div>
       )}
 

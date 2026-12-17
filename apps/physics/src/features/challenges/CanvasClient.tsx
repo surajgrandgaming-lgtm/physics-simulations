@@ -590,6 +590,17 @@ const AverageSpeedScene = dynamic(
   }
 );
 
+const ThreeAcceleratorsScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/acceleration-speeding-up/ThreeAcceleratorsScene"
+    ).then((mod) => mod.ThreeAcceleratorsScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const PathShortcutScene = dynamic(
   () =>
     import(
@@ -990,6 +1001,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <AverageSpeedScene config={config} />
+      </div>
+    );
+  }
+
+  if (sceneType === "three-accelerators") {
+    return (
+      <div className="w-full h-full">
+        <ThreeAcceleratorsScene />
       </div>
     );
   }
