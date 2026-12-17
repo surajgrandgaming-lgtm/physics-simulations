@@ -128,11 +128,11 @@ export function AverageSpeedControls({ config: _config }: { config?: any }) {
               Cross the finish line in the exact target time by mastering unit conversion and true average speed!
             </p>
 
-            <div className="my-1 sm:my-2 max-lg:landscape:my-0.5 max-w-xs sm:max-w-sm w-full flex items-center justify-center">
+            <div className="my-1 sm:my-2 max-lg:landscape:my-1 max-w-sm sm:max-w-md w-full flex items-center justify-center">
               <img
                 src="https://topcoaching.b-cdn.net/Physics/Kinematics/Speed%2C%20Velocity%20%26%20Steady%20Motion/simulations/simulation%201/mission.webp"
                 alt="Average Speed Mission"
-                className="max-h-32 sm:max-h-48 max-lg:landscape:max-h-24 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
+                className="max-h-40 sm:max-h-52 max-lg:landscape:max-h-36 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
               />
             </div>
 

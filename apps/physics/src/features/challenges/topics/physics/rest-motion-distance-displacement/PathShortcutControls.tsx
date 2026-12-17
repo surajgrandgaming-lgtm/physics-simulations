@@ -136,11 +136,11 @@ export function PathShortcutControls({ config: _config }: { config?: any }) {
               Set the Total Distance so the rover reaches the exact target Displacement!
             </p>
 
-            <div className="my-1 sm:my-2 max-lg:landscape:my-0.5 max-w-xs sm:max-w-sm w-full flex items-center justify-center">
+            <div className="my-1 sm:my-2 max-lg:landscape:my-1 max-w-sm sm:max-w-md w-full flex items-center justify-center">
               <img
                 src="https://topcoaching.b-cdn.net/Physics/Kinematics/Rest%2C%20Motion%2C%20Distance%20%26%20Displacement/simulations/simulation%201/mission.webp"
                 alt="Path vs Shortcut Mission"
-                className="max-h-32 sm:max-h-48 max-lg:landscape:max-h-24 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
+                className="max-h-40 sm:max-h-52 max-lg:landscape:max-h-36 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
               />
             </div>
 
