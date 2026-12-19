@@ -173,42 +173,58 @@ export function EmergencyStopControls({ config }: Props) {
       hideEyeButton={true}
       hideRestartButton={true}
       hideTopBar={true}
+      isLight={true}
       instructionsOverlay={{
         title: "INSTRUCTIONS TO PLAY",
         instructions: [
           {
             title: "Set Initial Velocity",
-            badge: "Bottom Left",
-
-
             description: "Use the + and - buttons to adjust vehicle speed.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/easy/1.png",
+            visual: (
+              <div className="w-full px-3 py-2.5 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center gap-3 font-mono text-xs font-bold text-sky-900">
+                <span className="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">-</span>
+                <span>u = 10 m/s</span>
+                <span className="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">+</span>
+              </div>
+            ),
           },
           {
             title: "Set Braking Area",
-            badge: "Bottom Right",
             description: "Set the distance marker where the car slams brakes.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/easy/2.png",
+            visual: (
+              <div className="w-full px-3 py-2 rounded-xl bg-white border border-sky-200/80 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between font-mono text-[11px] font-bold text-sky-900">
+                  <span>Brake Gate</span>
+                  <span>25.0 m</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-sky-100 overflow-hidden">
+                  <div className="w-2/5 h-full rounded-full bg-[#0284C7]" />
+                </div>
+              </div>
+            ),
           },
           {
             title: "Halt in Target Area",
-            badge: "55.0m - 59.8m",
             description: "Stop safely inside the green zone before the barrier.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/easy/3.png",
+            visual: (
+              <div className="w-full py-2 px-3 rounded-full bg-[#0284C7] text-white font-mono text-xs font-bold uppercase tracking-wider text-center shadow-sm">
+                DRIVE
+              </div>
+            ),
           },
         ],
         tip: "Lower your initial speed on slippery surfaces like ice to prevent barrier collisions.",
       }}
       topCenterHUD={
-        <div className="flex items-center gap-3 bg-[#080E1C]/90 backdrop-blur-xl border border-white/[0.08] px-3.5 py-1.5 rounded-2xl">
-          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-amber-400">
+        <div className="flex items-center gap-3 bg-white/95 backdrop-blur-md border border-slate-200 px-3.5 py-1.5 rounded-2xl shadow-sm">
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-amber-600">
             <Trophy className="w-3.5 h-3.5" />
             <span>{totalScore} PTS</span>
           </div>
-          <span className="text-slate-600">|</span>
-          <div className="flex items-center gap-1 font-mono text-xs text-slate-300">
+          <span className="text-slate-300">|</span>
+          <div className="flex items-center gap-1 font-mono text-xs text-slate-600">
             <span>STAGE</span>
-            <span className="text-cyan-400 font-bold">{currentRound} / 3</span>
+            <span className="text-cyan-700 font-bold">{currentRound} / 3</span>
             <span className={`ml-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${sc.bg} ${sc.color}`}>
               {sc.label}
             </span>
@@ -281,6 +297,114 @@ export function EmergencyStopControls({ config }: Props) {
         calculation: {
           title: `Kinematic Breakdown (u = ${initialSpeed} m/s, x_gate = ${brakeMarkerX}m)`,
           concept: "1D Deceleration Kinematics: v² = u² - 2as & x_stop = x_gate + s",
+          diagram: (() => {
+            const toX = (m: number) => 40 + Math.max(0, Math.min(68, m)) * (520 / 65);
+            const gateX = toX(brakeMarkerX);
+            const stopX = toX(actualOrPredictedStopX);
+            const zoneStartX = toX(55);
+            const zoneEndX = toX(59.8);
+            const barrierX = toX(60);
+            const inZone = actualOrPredictedStopX >= 55.0 && actualOrPredictedStopX <= 59.8;
+            const overshot = actualOrPredictedStopX > 59.8;
+            const stopColor = inZone ? "#10b981" : overshot ? "#ef4444" : "#f59e0b";
+
+            return (
+              <svg
+                viewBox="0 0 600 155"
+                className="w-full bg-white rounded-xl border border-slate-200 p-2 shadow-xs"
+                role="img"
+                aria-label="Emergency stop kinematic diagram showing braking gate, stopping distance, and target zone"
+              >
+                  <defs>
+                    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2" />
+                    </marker>
+                    <marker id="arrow-stop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill={stopColor} />
+                    </marker>
+                  </defs>
+
+                  {/* Road surface */}
+                  <rect x="40" y="88" width="520" height="14" rx="3" fill="#cbd5e1" />
+                  {/* Target emerald safety zone (55 - 59.8m) */}
+                  <rect x={zoneStartX} y="88" width={Math.max(4, zoneEndX - zoneStartX)} height="14" fill="#10b981" opacity="0.85" />
+                  {/* 60m Barrier */}
+                  <line x1={barrierX} y1="68" x2={barrierX} y2="108" stroke="#ef4444" strokeWidth="3" />
+                  <text x={barrierX} y="62" textAnchor="middle" fontSize="10" fontWeight="700" fill="#dc2626" fontFamily="monospace">
+                    60m Barrier
+                  </text>
+
+                  {/* 0m Start */}
+                  <line x1="40" y1="84" x2="40" y2="108" stroke="#475569" strokeWidth="1.5" />
+                  <text x="40" y="122" textAnchor="middle" fontSize="10" fill="#475569" fontFamily="monospace">
+                    0m
+                  </text>
+
+                  {/* Car at start */}
+                  <rect x="44" y="74" width="24" height="12" rx="3" fill="#0f172a" />
+                  <text x="56" y="66" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0891b2" fontFamily="monospace">
+                    u = {initialSpeed} m/s
+                  </text>
+
+                  {/* Coasting arrow: 0 to x_gate */}
+                  {gateX > 52 && (
+                    <line
+                      x1="44"
+                      y1="44"
+                      x2={gateX - 2}
+                      y2="44"
+                      stroke="#0891b2"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 3"
+                      markerEnd="url(#arrow-cyan)"
+                    />
+                  )}
+
+                  {/* Braking Gate */}
+                  <line x1={gateX} y1="36" x2={gateX} y2="108" stroke="#0891b2" strokeWidth="2" strokeDasharray="3 2" />
+                  <text x={gateX} y="122" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0891b2" fontFamily="monospace">
+                    x_gate={brakeMarkerX}m
+                  </text>
+
+                  {/* Stopping distance s arrow: x_gate to x_stop */}
+                  {stopX > gateX + 6 && (
+                    <>
+                      <line
+                        x1={gateX + 2}
+                        y1="44"
+                        x2={stopX - 2}
+                        y2="44"
+                        stroke={stopColor}
+                        strokeWidth="2"
+                        markerEnd="url(#arrow-stop)"
+                      />
+                      <text
+                        x={(gateX + stopX) / 2}
+                        y="36"
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight="700"
+                        fill={stopColor}
+                        fontFamily="monospace"
+                      >
+                        s = {theoreticalStoppingDist.toFixed(1)}m
+                      </text>
+                    </>
+                  )}
+
+                  {/* Stop position marker */}
+                  <circle cx={stopX} cy="95" r="5" fill={stopColor} stroke="#ffffff" strokeWidth="1.5" />
+                  <text x={stopX} y="138" textAnchor="middle" fontSize="10" fontWeight="700" fill={stopColor} fontFamily="monospace">
+                    x_stop={actualOrPredictedStopX.toFixed(1)}m
+                  </text>
+
+                  {/* Target Zone Label */}
+                  <text x={(zoneStartX + zoneEndX) / 2} y="122" textAnchor="middle" fontSize="9" fontWeight="600" fill="#059669" fontFamily="monospace">
+                    55–59.8m
+                  </text>
+                </svg>
+            );
+          })(),
           steps: [
             {
               step: 1,
@@ -328,21 +452,21 @@ export function EmergencyStopControls({ config }: Props) {
           {!isRunning && stoppedPos === null && (
             <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-4 w-full max-w-xl px-1">
               {/* LEFT: Initial Velocity Setter Bar with + and - */}
-              <div className="order-1 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-slate-950/70 backdrop-blur-xl border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
+              <div className="order-1 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setInitialSpeed(Math.max(5, initialSpeed - 1))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-cyan-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-cyan-700 active:scale-90 transition-all cursor-pointer"
                   title="Decrease initial velocity"
                 >
                   <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
 
                 <div className="flex flex-col items-center px-0.5 sm:px-1 min-w-[56px] sm:min-w-[76px]">
-                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-400">
+                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-500">
                     Velocity
                   </span>
-                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-cyan-200 whitespace-nowrap">
+                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-cyan-700 whitespace-nowrap">
                     {initialSpeed} m/s
                   </span>
                 </div>
@@ -350,7 +474,7 @@ export function EmergencyStopControls({ config }: Props) {
                 <button
                   type="button"
                   onClick={() => setInitialSpeed(Math.min(25, initialSpeed + 1))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-cyan-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-cyan-700 active:scale-90 transition-all cursor-pointer"
                   title="Increase initial velocity"
                 >
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -369,21 +493,21 @@ export function EmergencyStopControls({ config }: Props) {
               </button>
 
               {/* RIGHT: Breaking Distance Button (Gate) with + and - */}
-              <div className="order-2 sm:order-3 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-slate-950/70 backdrop-blur-xl border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
+              <div className="order-2 sm:order-3 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setBrakeMarkerX(Math.max(0, brakeMarkerX - 2))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-amber-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-amber-600 active:scale-90 transition-all cursor-pointer"
                   title="Decrease braking distance"
                 >
                   <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
 
                 <div className="flex flex-col items-center px-0.5 sm:px-1 min-w-[56px] sm:min-w-[76px]">
-                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-400">
+                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-500">
                     Brake At
                   </span>
-                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-amber-300 whitespace-nowrap">
+                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-amber-600 whitespace-nowrap">
                     {brakeMarkerX} m
                   </span>
                 </div>
@@ -391,7 +515,7 @@ export function EmergencyStopControls({ config }: Props) {
                 <button
                   type="button"
                   onClick={() => setBrakeMarkerX(Math.min(55, brakeMarkerX + 2))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-amber-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-amber-600 active:scale-90 transition-all cursor-pointer"
                   title="Increase braking distance"
                 >
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

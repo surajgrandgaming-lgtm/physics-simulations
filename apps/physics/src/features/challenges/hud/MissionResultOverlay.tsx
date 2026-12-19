@@ -32,6 +32,7 @@ export interface MissionCalculationStep {
 export interface MissionCalculation {
   title?: string;
   concept?: string;
+  diagram?: React.ReactNode;
   steps?: MissionCalculationStep[];
   formulas?: MissionFormula[];
   conclusion?: string;
@@ -342,71 +343,54 @@ export function MissionResultOverlay({
         ) : (
           /* ─── PHYSICS & CALCULATION VIEW (Full Canvas Height & Wide) ─── */
           <div className="flex flex-col h-full flex-1 overflow-hidden pointer-events-auto">
-            {/* Header */}
-            <div className="relative p-3.5 sm:p-5 max-lg:landscape:p-2 max-lg:landscape:px-3.5 border-b border-slate-200/80 bg-slate-50/95 flex items-center justify-center shrink-0 min-h-[64px] max-lg:landscape:min-h-[46px]">
-              {/* Centered Heading */}
-              <div className="flex items-center justify-center gap-2.5 sm:gap-3 text-center px-16 sm:px-28">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 max-lg:landscape:w-6 max-lg:landscape:h-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 border border-cyan-300/60 flex items-center justify-center text-white shadow-sm shrink-0">
-                  <Calculator className="w-4 h-4 sm:w-5 sm:h-5 max-lg:landscape:w-3.5 max-lg:landscape:h-3.5 text-white" />
-                </div>
-                <div className="flex flex-col items-center text-center">
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-[10px] sm:text-[11px] max-lg:landscape:text-[9.5px] font-mono font-bold tracking-widest text-blue-700 uppercase font-black">
-                      PHYSICS & CALCULATION BREAKDOWN
-                    </span>
-                    <span
-                      className="text-[8px] sm:text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border uppercase bg-cyan-50 text-cyan-800 border-cyan-300"
-                    >
-                      {difficulty}
-                    </span>
-                  </div>
-                  <h3 className="text-sm sm:text-lg lg:text-xl max-lg:landscape:text-sm font-black text-slate-900 leading-tight">
-                    {title}
-                  </h3>
-                </div>
+            {/* Top Header Bar */}
+            <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 bg-white shrink-0">
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+                  {title} — Guide
+                </h2>
+                <p className="text-[10px] text-slate-500 font-medium uppercase">
+                  Physics &amp; Calculation Breakdown &bull; {difficulty}
+                </p>
               </div>
-
-              {/* Right Action Button (Anchored Top-Right) */}
-              <div className="absolute right-3 sm:right-5 flex items-center gap-2">
-                {(!isWon && !isGameOver && onClose) ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
+              {(!isWon && !isGameOver && onClose) ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onClose();
+                  }}
+                  className="px-5 py-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/70 hover:border-white text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.35)] active:scale-95"
+                >
+                  <span>CLOSE</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (onClose && !isWon && !isGameOver) {
                       onClose();
-                    }}
-                    className="px-5 py-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/70 hover:border-white text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.35)] active:scale-95"
-                  >
-                    <span>CLOSE</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      if (onClose && !isWon && !isGameOver) {
-                        onClose();
-                      } else {
-                        setActiveTab("summary");
-                      }
-                    }}
-                    className="px-4 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 hover:border-cyan-300 text-cyan-900 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-sm active:scale-95"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-800" />
-                    <span>SUMMARY</span>
-                  </button>
-                )}
-              </div>
+                    } else {
+                      setActiveTab("summary");
+                    }
+                  }}
+                  className="px-4 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 hover:border-cyan-300 text-cyan-900 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-sm active:scale-95"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-800" />
+                  <span>SUMMARY</span>
+                </button>
+              )}
             </div>
 
-            {/* Scrollable Physics & Calculations Content - Full Width Single-Column Layout */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 max-lg:landscape:p-2.5 max-lg:landscape:px-3.5 space-y-6 max-lg:landscape:space-y-3 text-left no-scrollbar bg-slate-100/60">
-              <div className="w-full flex flex-col gap-6 max-lg:landscape:gap-3">
+            {/* Scrollable Physics & Calculations Content */}
+            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 max-lg:landscape:p-2.5 max-lg:landscape:px-3.5 space-y-4 max-lg:landscape:space-y-3 text-left no-scrollbar bg-slate-50/60">
+              <div className="max-w-3xl mx-auto w-full flex flex-col gap-4 max-lg:landscape:gap-3">
 
                 {/* 1. Challenge & Mission Objective */}
-                <div className="rounded-xl bg-white border border-slate-200/90 p-4 sm:p-5 flex flex-col gap-2.5 shadow-sm">
+                <div className="rounded-xl bg-white border border-slate-200/90 p-3.5 sm:p-4 flex flex-col gap-2 shadow-sm">
                   <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-800 uppercase tracking-wider">
                     <Sparkles className="w-4 h-4 text-cyan-600" />
                     <span>CHALLENGE OBJECTIVE</span>
@@ -482,6 +466,16 @@ export function MissionResultOverlay({
                   </div>
                 )}
 
+                {/* 3. Visual Diagram */}
+                {calculation?.diagram && (
+                  <div className="flex flex-col gap-2">
+                    <div className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">
+                      VISUAL DIAGRAM
+                    </div>
+                    {calculation.diagram}
+                  </div>
+                )}
+
                 {/* 3. Step-by-Step Mathematical Derivation */}
                 {stepsToDisplay.length > 0 && (
                   <div className="flex flex-col gap-3">
@@ -490,17 +484,17 @@ export function MissionResultOverlay({
                       <span>STEP-BY-STEP MATHEMATICAL DERIVATION</span>
                     </div>
 
-                    <div className="space-y-3.5">
+                    <div className="space-y-2.5">
                       {stepsToDisplay.map((step, idx) => (
                         <div
                           key={idx}
-                          className="rounded-xl bg-white border border-slate-200 hover:border-slate-300 p-4 sm:p-5 flex flex-col gap-2.5 transition-all shadow-sm"
+                          className="rounded-xl bg-white border border-slate-200 hover:border-slate-300 p-3.5 sm:p-4 flex flex-col gap-2 transition-all shadow-sm"
                         >
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex items-center gap-2">
                             <span className="w-6 h-6 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-mono font-bold flex items-center justify-center shrink-0">
                               {step.step || idx + 1}
                             </span>
-                            <span className="text-sm sm:text-base font-bold text-slate-900">
+                            <span className="text-xs sm:text-sm font-bold text-slate-900">
                               {step.title}
                             </span>
                           </div>
@@ -534,34 +528,25 @@ export function MissionResultOverlay({
                   </div>
                 )}
 
-                {/* 5. Telemetry recap */}
-                {stats.length > 0 && (
-                  <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col gap-2.5 shadow-sm">
-                    <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-bold">
-                      MISSION TELEMETRY METRICS
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {stats.map((s, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-slate-50 rounded-lg p-2.5 border border-slate-200 flex flex-col items-center"
-                        >
-                          <span className="text-[9px] font-mono text-slate-500 uppercase text-center">
-                            {s.label}
-                          </span>
-                          <span className="text-xs font-mono font-bold text-emerald-700">
-                            {s.value} {s.unit || ""}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
               </div>
             </div>
 
             {/* Bottom Footer Action Dock */}
+            {(!isWon && !isGameOver && onClose) ? (
+              <div className="px-4 py-2 border-t border-slate-200 bg-white flex items-center justify-center shrink-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onClose();
+                  }}
+                  className="px-6 py-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/70 hover:border-white text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_15px_rgba(6,182,212,0.35)] active:scale-95"
+                >
+                  RESUME CHALLENGE
+                </button>
+              </div>
+            ) : (
             <div className="p-4 sm:p-5 max-lg:landscape:p-2 max-lg:landscape:px-3.5 border-t border-slate-200/80 bg-slate-50/95 flex items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
@@ -608,6 +593,7 @@ export function MissionResultOverlay({
                 )}
               </div>
             </div>
+            )}
           </div>
         )}
       </div>

@@ -133,23 +133,45 @@ export function DeceleratingBulletControls({ config }: Props) {
       hideEyeButton={true}
       hideRestartButton={true}
       hideTopBar={true}
+      isLight={true}
       instructionsOverlay={{
         title: "INSTRUCTIONS TO PLAY",
         instructions: [
           {
             title: "Tune Muzzle Speed",
-            badge: "Bottom Throttle",
             description: "Hold [+] to CHARGE or [-] to VENT (or swipe) to adjust bullet launch velocity v0.",
+            visual: (
+              <div className="w-full px-3 py-2.5 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center gap-3 font-mono text-xs font-bold text-sky-900">
+                <span className="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">-</span>
+                <span>v₀ = {initialVelocity} m/s</span>
+                <span className="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">+</span>
+              </div>
+            ),
           },
           {
             title: "Penetrate Composite Armor",
-            badge: "2 Layers",
             description: "Round decelerates exponentially through Layer 1 (Ballistic Gel) and Layer 2 (Composite Armor).",
+            visual: (
+              <div className="w-full px-3 py-2 rounded-xl bg-white border border-sky-200/80 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between font-mono text-[11px] font-bold text-sky-900">
+                  <span>Layer 1 · Layer 2</span>
+                  <span>{totalLength} m</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-sky-100 overflow-hidden flex">
+                  <div className="w-1/2 h-full bg-[#0284C7]" />
+                  <div className="w-1/2 h-full bg-amber-400" />
+                </div>
+              </div>
+            ),
           },
           {
             title: "Lodge in Target Sensor Core",
-            badge: `${targetMinDepth}m – ${targetMaxDepth}m`,
             description: "Calculate optimal muzzle velocity so the round halts precisely inside the Emerald Sensor Zone!",
+            visual: (
+              <div className="w-full py-2 px-3 rounded-full bg-[#0284C7] text-white font-mono text-xs font-bold uppercase tracking-wider text-center shadow-sm">
+                FIRE SABOT
+              </div>
+            ),
           },
         ],
       }}
@@ -212,6 +234,61 @@ export function DeceleratingBulletControls({ config }: Props) {
         calculation: {
           title: "Drag Deceleration & Non-Linear Energy Absorption",
           concept: "1D Position-Dependent Exponential Velocity Decay",
+          diagram: (() => {
+            const toX = (m: number) => 40 + Math.max(0, Math.min(totalLength, m)) * (520 / totalLength);
+            const d1X = toX(layer1Thickness);
+            const zoneStartX = toX(targetMinDepth);
+            const zoneEndX = toX(targetMaxDepth);
+            const depthVal = actualPenetrationDepth ?? predictedStopX;
+            const stopX = toX(depthVal);
+            const inZone = depthVal >= targetMinDepth && depthVal <= targetMaxDepth;
+            const stopColor = inZone ? "#10b981" : depthVal > targetMaxDepth ? "#ef4444" : "#f59e0b";
+
+            return (
+              <svg
+                viewBox="0 0 600 155"
+                className="w-full bg-white rounded-xl border border-slate-200 p-2 shadow-xs"
+                role="img"
+                aria-label="Armor penetration diagram showing Layer 1, Layer 2, emerald sensor zone, and stopping depth"
+              >
+                <defs>
+                  <marker id="bullet-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill={stopColor} />
+                  </marker>
+                </defs>
+
+                {/* Layer 1: Ballistic Gel */}
+                <rect x="40" y="68" width={Math.max(4, d1X - 40)} height="38" fill="#dbeafe" stroke="#93c5fd" />
+                <text x={(40 + d1X) / 2} y="60" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1d4ed8" fontFamily="monospace">
+                  Layer 1 (d₁={layer1Thickness}m)
+                </text>
+
+                {/* Layer 2: Composite Armor */}
+                <rect x={d1X} y="68" width={Math.max(4, 560 - d1X)} height="38" fill="#fef3c7" stroke="#fcd34d" />
+                <text x={(d1X + 560) / 2} y="60" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b45309" fontFamily="monospace">
+                  Layer 2 (Composite Armor)
+                </text>
+
+                {/* Emerald Sensor Core */}
+                <rect x={zoneStartX} y="68" width={Math.max(6, zoneEndX - zoneStartX)} height="38" fill="#10b981" opacity="0.75" />
+                <text x={(zoneStartX + zoneEndX) / 2} y="122" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#059669" fontFamily="monospace">
+                  Sensor ({targetMinDepth}–{targetMaxDepth}m)
+                </text>
+
+                {/* Penetration trajectory arrow */}
+                <line x1="20" y1="87" x2={stopX} y2="87" stroke={stopColor} strokeWidth="2.5" markerEnd="url(#bullet-arrow)" />
+                <text x="20" y="42" textAnchor="start" fontSize="10" fontWeight="700" fill="#0f172a" fontFamily="monospace">
+                  v₀ = {initialVelocity} m/s
+                </text>
+
+                {/* Stop depth marker */}
+                <circle cx={stopX} cy="87" r="4.5" fill={stopColor} stroke="#ffffff" strokeWidth="1.5" />
+                <text x={stopX} y="138" textAnchor="middle" fontSize="10" fontWeight="700" fill={stopColor} fontFamily="monospace">
+                  x = {depthVal.toFixed(2)}m
+                </text>
+              </svg>
+            );
+          })(),
           steps: [
             {
               step: 1,
@@ -313,21 +390,21 @@ export function DeceleratingBulletControls({ config }: Props) {
           {phase === "ready" && (
             <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-4 w-full max-w-xl px-1">
               {/* Velocity Setter Bar with + and - matching Easy & Medium theme */}
-              <div className="order-1 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-slate-950/70 backdrop-blur-xl border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
+              <div className="order-1 flex-1 sm:flex-none flex items-center justify-between sm:justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm">
                 <button
                   type="button"
                   onClick={() => setInitialVelocity(Math.max(minSliderV, initialVelocity - 5))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-cyan-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-cyan-700 active:scale-90 transition-all cursor-pointer"
                   title="Decrease muzzle velocity"
                 >
                   <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
 
                 <div className="flex flex-col items-center px-0.5 sm:px-1 min-w-[70px] sm:min-w-[90px]">
-                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-400">
+                  <span className="text-[8px] sm:text-[9px] font-mono uppercase tracking-wider text-slate-500">
                     Muzzle Speed
                   </span>
-                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-cyan-200 whitespace-nowrap">
+                  <span className="font-mono text-[11px] sm:text-sm font-extrabold text-cyan-700 whitespace-nowrap">
                     {initialVelocity} m/s
                   </span>
                 </div>
@@ -335,7 +412,7 @@ export function DeceleratingBulletControls({ config }: Props) {
                 <button
                   type="button"
                   onClick={() => setInitialVelocity(Math.min(maxSliderV, initialVelocity + 5))}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.18] border border-white/15 flex items-center justify-center text-cyan-300 active:scale-90 transition-all cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-cyan-700 active:scale-90 transition-all cursor-pointer"
                   title="Increase muzzle velocity"
                 >
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
