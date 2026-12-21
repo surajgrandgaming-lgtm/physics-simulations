@@ -164,41 +164,57 @@ export function LastHundredMetersControls({ config }: Props) {
       hideEyeButton={true}
       hideRestartButton={true}
       hideTopBar={true}
+      isLight={true}
       instructionsOverlay={{
         title: "INSTRUCTIONS TO PLAY",
         instructions: [
           {
             title: "Hold To Accelerate",
-            badge: "Bottom Center",
             description: "Hold the ACCELERATE pedal to maintain continuous catapult thrust.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/medium/1.png",
+            visual: (
+              <div className="w-full py-2 px-3 rounded-full bg-[#0284C7] text-white font-mono text-xs font-bold uppercase tracking-wider text-center shadow-sm">
+                HOLD TO ACCEL
+              </div>
+            ),
           },
           {
-            title: "Build Takeoff speed",
-            badge: "Lift Speed",
+            title: "Build Takeoff Speed",
             description: "Keep accelerating until airspeed reaches required lift speed before runway ends.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/medium/3.png",
+            visual: (
+              <div className="w-full px-3 py-2 rounded-xl bg-white border border-sky-200/80 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between font-mono text-[11px] font-bold text-sky-900">
+                  <span>Lift Speed</span>
+                  <span>{targetTakeoffSpeed} m/s</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-sky-100 overflow-hidden">
+                  <div className="w-3/4 h-full rounded-full bg-[#0284C7]" />
+                </div>
+              </div>
+            ),
           },
           {
             title: "Rotate & Take Off",
-            badge: "Bottom Right",
             description: "Tap PULL UP when speed is sufficient to climb safely into the sky.",
-            imageUrl: "https://topcoaching.b-cdn.net/Module%201/Topic%201/medium/2.png",
+            visual: (
+              <div className="w-full py-2 px-3 rounded-full bg-emerald-600 text-white font-mono text-xs font-bold uppercase tracking-wider text-center shadow-sm">
+                TAKE OFF NOW!
+              </div>
+            ),
           },
         ],
         tip: "Do not release the pedal early — cutting thrust mid-runway drops airspeed and causes stall into the sea.",
       }}
       topCenterHUD={
-        <div className="flex items-center gap-3 bg-[#080E1C]/90 backdrop-blur-xl border border-white/[0.08] px-3.5 py-1.5 rounded-2xl">
-          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-amber-400">
+        <div className="flex items-center gap-3 bg-white/95 backdrop-blur-md border border-slate-200 px-3.5 py-1.5 rounded-2xl shadow-sm">
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-amber-600">
             <Trophy className="w-3.5 h-3.5" />
             <span>{totalScore} PTS</span>
           </div>
-          <span className="text-slate-600">|</span>
-          <div className="flex items-center gap-1 font-mono text-xs text-slate-300">
+          <span className="text-slate-300">|</span>
+          <div className="flex items-center gap-1 font-mono text-xs text-slate-600">
             <span>STAGE</span>
-            <span className="text-cyan-400 font-bold">{currentRound} / 3</span>
-            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            <span className="text-cyan-700 font-bold">{currentRound} / 3</span>
+            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-700 border border-cyan-200">
               {deckLength}m Deck · Req: {targetTakeoffSpeed} m/s
             </span>
           </div>
@@ -261,6 +277,54 @@ export function LastHundredMetersControls({ config }: Props) {
         calculation: {
           title: "Carrier Catapult Acceleration & Lift Speed",
           concept: "1D Uniform Acceleration Kinematics (v² = u² + 2as)",
+          diagram: (
+            <svg
+              viewBox="0 0 600 155"
+              className="w-full bg-white rounded-xl border border-slate-200 p-2 shadow-xs"
+              role="img"
+              aria-label="Carrier catapult runway diagram showing usable deck length, acceleration, and takeoff lift speed"
+            >
+              <defs>
+                <marker id="catapult-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2" />
+                </marker>
+                <marker id="takeoff-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                </marker>
+              </defs>
+
+              {/* Ocean water */}
+              <rect x="20" y="108" width="560" height="22" rx="4" fill="#bae6fd" />
+              {/* Carrier Deck */}
+              <rect x="40" y="88" width="430" height="20" rx="3" fill="#475569" />
+              {/* Deck edge / bow */}
+              <line x1="470" y1="74" x2="470" y2="112" stroke="#ef4444" strokeWidth="2.5" strokeDasharray="4 2" />
+              <text x="470" y="128" textAnchor="middle" fontSize="10" fontWeight="700" fill="#dc2626" fontFamily="monospace">
+                Deck End ({deckLength}m)
+              </text>
+
+              {/* Start position */}
+              <line x1="55" y1="84" x2="55" y2="112" stroke="#0f172a" strokeWidth="1.5" />
+              <text x="55" y="128" textAnchor="middle" fontSize="10" fill="#475569" fontFamily="monospace">
+                0m (u = 0)
+              </text>
+
+              {/* Jet icon at launch */}
+              <polygon points="62,84 88,78 62,72" fill="#0284c7" />
+
+              {/* Catapult acceleration arrow */}
+              <line x1="95" y1="62" x2="440" y2="62" stroke="#0891b2" strokeWidth="2" markerEnd="url(#catapult-arrow)" />
+              <text x="268" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0891b2" fontFamily="monospace">
+                a ≥ {theoreticalMinA.toFixed(2)} m/s² over s = {deckLength - 25}m
+              </text>
+
+              {/* Takeoff climb arrow */}
+              <line x1="468" y1="82" x2="550" y2="34" stroke="#10b981" strokeWidth="2.5" markerEnd="url(#takeoff-arrow)" />
+              <text x="520" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#059669" fontFamily="monospace">
+                v ≥ {targetTakeoffSpeed} m/s
+              </text>
+            </svg>
+          ),
           steps: [
             {
               step: 1,

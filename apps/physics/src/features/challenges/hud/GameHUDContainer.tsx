@@ -15,6 +15,7 @@ import {
   Target,
   ChevronRight,
   ArrowLeft,
+  ChevronLeft,
   Play,
   Calculator,
 } from "lucide-react";
@@ -159,20 +160,20 @@ export function GameHUDContainer({
 
       {/* ── PRE-MISSION OVERLAY: blurs the canvas and shows bare text ── */}
       {!missionStarted && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2.5 sm:gap-5 max-lg:landscape:gap-1.5 pointer-events-auto p-2 sm:p-4 max-lg:landscape:p-2 overflow-y-auto no-scrollbar">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 pointer-events-auto p-4 overflow-y-auto no-scrollbar">
           {/* Blur layer — sits behind text */}
-          <div className="absolute inset-0 backdrop-blur-md bg-black/60" />
+          <div className="absolute inset-0 backdrop-blur-md bg-white/75" />
 
           {/* Bare text card */}
-          <div className="relative z-10 flex flex-col items-center gap-3 sm:gap-6 max-lg:landscape:gap-1.5 text-center px-4 sm:px-8 max-lg:landscape:px-3 max-w-5xl w-full my-auto">
+          <div className="relative z-10 flex flex-col items-center gap-4 text-center max-w-3xl w-full my-auto">
             {instructionsOverlay && preMissionStep === "instructions" ? (
               /* Step 2: Instructions view on the same overlay */
-              <div className="flex flex-col items-center gap-2.5 sm:gap-6 max-lg:landscape:gap-2 w-full animate-in fade-in zoom-in-95 duration-200">
-                <p className="text-sm sm:text-base md:text-lg max-lg:landscape:text-sm font-mono tracking-[0.25em] sm:tracking-[0.35em] max-lg:landscape:tracking-[0.2em] uppercase text-cyan-400 drop-shadow-md font-extrabold mb-0.5 sm:mb-1 max-lg:landscape:mb-0">
+              <div className="flex flex-col items-center gap-4 w-full animate-in fade-in zoom-in-95 duration-200">
+                <h2 className="text-2xl sm:text-3xl max-lg:landscape:text-xl font-black text-slate-900 tracking-tight mb-0.5">
                   {typeof instructionsOverlay === "object" && "title" in instructionsOverlay && instructionsOverlay.title
                     ? instructionsOverlay.title
-                    : "HOW TO PLAY & INSTRUCTIONS"}
-                </p>
+                    : "How to Play"}
+                </h2>
 
                 {React.isValidElement(instructionsOverlay) ? (
                   instructionsOverlay
@@ -187,53 +188,60 @@ export function GameHUDContainer({
                         key={idx}
                         className="flex flex-col justify-between p-3 sm:p-4 max-lg:landscape:p-2 rounded-2xl bg-white/95 text-slate-900 border border-white/80 shadow-[0_4px_20px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-all"
                       >
-                        <div className="flex items-start gap-2.5 sm:gap-3">
-                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-cyan-600 border border-cyan-500/30 flex items-center justify-center font-mono font-bold text-xs sm:text-sm text-white shrink-0 shadow-sm">
+                        <div className="flex items-start gap-2.5">
+                          <div className="w-6 h-6 rounded-md bg-[#0284C7] flex items-center justify-center font-bold text-xs text-white shrink-0">
                             {idx + 1}
                           </div>
                           <div className="flex flex-col gap-0.5 flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
+                              <span className="text-sm font-bold text-slate-900 tracking-tight">
                                 {item.title}
                               </span>
                               {item.badge && (
-                                <span className="text-[9px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200">
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200">
                                   {item.badge}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] sm:text-xs text-slate-600 leading-snug font-sans">
+                            <span className="text-xs text-slate-600 leading-relaxed font-sans">
                               {item.description}
                             </span>
                           </div>
                         </div>
 
-                        {(item.visual || item.imageUrl) && (
-                            <div className="mt-2.5 w-full rounded-xl overflow-hidden border border-slate-200/70 bg-slate-950 flex items-center justify-center h-28 sm:h-36 max-lg:landscape:h-20 shadow-inner">
-                              {item.visual ? (
-                                item.visual
-                              ) : (
-                                <img
-                                  src={item.imageUrl}
-                                  alt={item.title}
-                                  className="max-h-full max-w-full object-contain rounded-lg p-2"
-                                />
-                              )}
-                            </div>
-                          )}
+                        {item.visual ? (
+                          <div className="mt-2.5 w-full">
+                            {item.visual}
+                          </div>
+                        ) : item.imageUrl ? (
+                          <div className="mt-2.5 w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center h-28 sm:h-36 max-lg:landscape:h-20">
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="max-h-full max-w-full object-contain rounded-lg p-2"
+                            />
+                          </div>
+                        ) : null}
                       </div>
                     ))}
                   </div>
                 ) : null}
 
 
-                <div className="flex items-center gap-4 max-lg:landscape:gap-3.5 mt-2 sm:mt-5 max-lg:landscape:mt-1.5">
+                {typeof instructionsOverlay === "object" && "tip" in instructionsOverlay && instructionsOverlay.tip && (
+                  <div className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 shadow-sm text-xs font-medium text-center">
+                    <span className="font-mono font-bold text-[10px] uppercase bg-amber-100 border border-amber-300 text-amber-800 px-2 py-0.5 rounded-md tracking-wider shrink-0">TIP</span>
+                    <span className="text-amber-900 leading-snug">{instructionsOverlay.tip}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-3 mt-1">
                   <button
                     onClick={() => setPreMissionStep("target")}
-                    className="px-6 sm:px-9 max-lg:landscape:px-6 py-2.5 sm:py-4 max-lg:landscape:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-mono font-bold text-xs sm:text-sm max-lg:landscape:text-xs uppercase tracking-wider transition-all active:scale-95 flex items-center gap-2 max-lg:landscape:gap-1.5 cursor-pointer backdrop-blur-md shadow-md"
+                    className="px-6 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"
                   >
-                    <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 max-lg:landscape:w-4 max-lg:landscape:h-4" />
-                    <span>Back</span>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>BACK</span>
                   </button>
 
                   <button
@@ -241,39 +249,32 @@ export function GameHUDContainer({
                       setMissionStarted(true);
                       onMissionStart?.();
                     }}
-                    className="px-8 sm:px-14 max-lg:landscape:px-8 py-2.5 sm:py-4 max-lg:landscape:py-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/60 hover:border-white text-white font-mono font-black text-xs sm:text-base max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 shadow-[0_0_25px_rgba(6,182,212,0.4)] flex items-center gap-2 max-lg:landscape:gap-2 cursor-pointer"
+                    className="px-7 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs uppercase tracking-wider transition-all active:scale-95 shadow-md flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Play className="w-4 h-4 sm:w-5 sm:h-5 max-lg:landscape:w-4 max-lg:landscape:h-4 fill-white" />
+                    <Play className="w-3.5 h-3.5 fill-white" />
                     <span>PLAY</span>
                   </button>
                 </div>
-
-                {typeof instructionsOverlay === "object" && "tip" in instructionsOverlay && instructionsOverlay.tip && (
-                  <div className="mt-3 sm:mt-5 max-lg:landscape:mt-2 flex items-center justify-center gap-2.5 px-4 sm:px-6 py-2 sm:py-2.5 max-lg:landscape:py-1.5 rounded-full bg-slate-950/40 border border-white/15 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)] text-xs sm:text-sm max-lg:landscape:text-xs font-medium max-w-2xl text-center">
-                    <span className="font-mono font-bold text-[10px] sm:text-xs uppercase bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 px-2.5 py-0.5 rounded-md tracking-wider shrink-0 shadow-sm">TIP</span>
-                    <span className="text-slate-300 leading-snug">{instructionsOverlay.tip}</span>
-                  </div>
-                )}
               </div>
             ) : (
               /* Step 1: Target view */
               <div className="flex flex-col items-center gap-3 sm:gap-7 max-lg:landscape:gap-1.5 w-full animate-in fade-in zoom-in-95 duration-200">
-                <p className="text-xs sm:text-lg md:text-xl max-lg:landscape:text-xs font-mono tracking-[0.2em] sm:tracking-[0.35em] max-lg:landscape:tracking-[0.2em] uppercase text-cyan-400 drop-shadow-md font-extrabold mb-0.5 sm:mb-1 max-lg:landscape:mb-0">
+                <p className="text-xs sm:text-lg md:text-xl max-lg:landscape:text-xs font-mono tracking-[0.2em] sm:tracking-[0.35em] max-lg:landscape:tracking-[0.2em] uppercase text-[#0284C7] font-extrabold mb-0.5 sm:mb-1 max-lg:landscape:mb-0">
                   {title}
                 </p>
-                <p className="text-2xl xs:text-4xl sm:text-6xl md:text-7xl max-lg:landscape:text-xl font-black text-white leading-snug max-lg:landscape:leading-tight drop-shadow-2xl max-w-4xl px-2 sm:px-4 max-lg:landscape:px-1">
-                  <span className="text-cyan-400 mr-2 sm:mr-3 inline text-base xs:text-xl sm:text-3xl max-lg:landscape:text-base font-black">MISSION:</span>
+                <p className="text-2xl xs:text-4xl sm:text-6xl md:text-7xl max-lg:landscape:text-xl font-black text-slate-900 leading-snug max-lg:landscape:leading-tight max-w-4xl px-2 sm:px-4 max-lg:landscape:px-1">
+                  <span className="text-[#0284C7] mr-2 sm:mr-3 inline text-base xs:text-xl sm:text-3xl max-lg:landscape:text-base font-black">MISSION:</span>
                   {briefing.target}
                 </p>
 
 
 
                 {briefing.targetImageUrl && (
-                  <div className="relative my-1.5 sm:my-4 max-lg:landscape:my-1 max-w-xs sm:max-w-md w-full flex items-center justify-center">
+                  <div className="relative my-1.5 sm:my-2 max-lg:landscape:my-1 max-w-sm sm:max-w-md w-full flex items-center justify-center">
                     <img
                       src={briefing.targetImageUrl}
                       alt="Mission Target"
-                      className="max-h-36 sm:max-h-56 md:max-h-64 max-lg:landscape:max-h-28 object-contain rounded-2xl max-lg:landscape:rounded-xl drop-shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-cyan-400/30 bg-slate-950/40 p-1.5 sm:p-3 max-lg:landscape:p-1.5 backdrop-blur-sm"
+                      className="h-40 sm:h-52 max-lg:landscape:h-36 w-auto max-w-full object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
                     />
                   </div>
                 )}
@@ -281,7 +282,7 @@ export function GameHUDContainer({
                 {instructionsOverlay ? (
                   <button
                     onClick={() => setPreMissionStep("instructions")}
-                    className="mt-2.5 sm:mt-6 max-lg:landscape:mt-1.5 px-8 sm:px-16 max-lg:landscape:px-8 py-2.5 sm:py-5 max-lg:landscape:py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 hover:border-cyan-300 text-cyan-50 font-mono font-bold text-xs sm:text-lg max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 backdrop-blur-md shadow-[0_0_35px_rgba(6,182,212,0.45)] flex items-center gap-2 max-lg:landscape:gap-2 cursor-pointer"
+                    className="mt-2.5 sm:mt-6 max-lg:landscape:mt-1.5 px-8 sm:px-16 max-lg:landscape:px-8 py-2.5 sm:py-5 max-lg:landscape:py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-mono font-bold text-xs sm:text-lg max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 shadow-md flex items-center gap-2 max-lg:landscape:gap-2 cursor-pointer"
                   >
                     <span>NEXT</span>
                     <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6 max-lg:landscape:w-4 max-lg:landscape:h-4" />
@@ -292,7 +293,7 @@ export function GameHUDContainer({
                       setMissionStarted(true);
                       onMissionStart?.();
                     }}
-                    className="mt-4 sm:mt-12 max-lg:landscape:mt-1.5 px-8 sm:px-16 max-lg:landscape:px-8 py-2.5 sm:py-5 max-lg:landscape:py-2 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 hover:border-cyan-300 text-cyan-50 font-mono font-bold text-xs sm:text-lg max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 backdrop-blur-md shadow-[0_0_35px_rgba(6,182,212,0.45)] cursor-pointer"
+                    className="mt-4 sm:mt-12 max-lg:landscape:mt-1.5 px-8 sm:px-16 max-lg:landscape:px-8 py-2.5 sm:py-5 max-lg:landscape:py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-mono font-bold text-xs sm:text-lg max-lg:landscape:text-sm uppercase tracking-widest transition-all active:scale-95 shadow-md cursor-pointer"
                   >
                     PLAY MISSION
                   </button>
@@ -433,13 +434,13 @@ export function GameHUDContainer({
               }
             }}
             className={
-              isLight
-                ? "flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/95 hover:bg-white text-slate-800 border border-slate-300 hover:border-slate-400 backdrop-blur-md font-mono font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_16px_rgba(0,0,0,0.12)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.18)] transition-all active:scale-95 cursor-pointer"
-                : "flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white border border-white/20 hover:border-white/40 backdrop-blur-md font-mono font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all active:scale-95 cursor-pointer"
+              (isLight || !missionStarted)
+                ? "flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 hover:bg-slate-100 text-slate-800 border border-slate-200 font-mono font-black text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer"
+                : "flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white border border-white/20 hover:border-white/40 backdrop-blur-md font-mono font-black text-xs uppercase tracking-wider shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all active:scale-95 cursor-pointer"
             }
             title="Exit Simulation (Back to App)"
           >
-            <ArrowLeft className={isLight ? "w-4 h-4 text-cyan-600 shrink-0" : "w-4 h-4 text-cyan-300 shrink-0"} />
+            <ChevronLeft className={(isLight || !missionStarted) ? "w-4 h-4 text-slate-500 shrink-0" : "w-4 h-4 text-cyan-300 shrink-0"} />
             <span>EXIT</span>
           </button>
         </div>
@@ -462,7 +463,7 @@ export function GameHUDContainer({
               e.stopPropagation();
               setIsExplanationOpen(true);
             }}
-            className="flex items-center gap-2 px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/70 hover:border-white text-white font-mono font-black text-xs sm:text-sm uppercase tracking-widest shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border border-cyan-300/70 hover:border-white text-white font-mono font-black text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all active:scale-95 cursor-pointer"
             title="View Physics Calculation & Explanation"
           >
             <Calculator className="w-4 h-4 text-white fill-white/20" />
