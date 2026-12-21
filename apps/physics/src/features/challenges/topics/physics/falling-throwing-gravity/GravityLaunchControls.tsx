@@ -346,6 +346,14 @@ export function GravityLaunchControls() {
               Find the crane drop height, upward launch speed, and balloon fall time to hit every target under gravity!
             </p>
 
+            <div className="my-1 sm:my-2 max-lg:landscape:my-1 max-w-sm sm:max-w-md w-full flex items-center justify-center">
+              <img
+                src="https://topcoaching.b-cdn.net/Physics/Kinematics/Falling%20%26%20Throwing%20Straight%20Up%20(Gravity)/simulations/simulation%201/mission.webp"
+                alt="Gravity Launch Mission"
+                className="max-h-40 sm:max-h-52 max-lg:landscape:max-h-36 object-contain rounded-2xl max-lg:landscape:rounded-xl shadow-md border border-sky-200/80 bg-white/90 p-1.5"
+              />
+            </div>
+
             <button
               type="button"
               onClick={() => {
