@@ -47,6 +47,7 @@ import { UmbrellaTiltControls } from "@/features/challenges/topics/physics/vecto
 import { ChallengeControlsPanel } from "@/features/challenges/ChallengeControlsPanel";
 import { AverageSpeedControls } from "@/features/challenges/topics/physics/speed-velocity-steady-motion/AverageSpeedControls";
 import { ThreeAcceleratorsControls } from "@/features/challenges/topics/physics/acceleration-speeding-up/ThreeAcceleratorsControls";
+import { GravityLaunchControls } from "@/features/challenges/topics/physics/falling-throwing-gravity/GravityLaunchControls";
 import { PathShortcutControls } from "@/features/challenges/topics/physics/rest-motion-distance-displacement/PathShortcutControls";
 import { EmergencyStopControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/EmergencyStopControls";
 import { LastHundredMetersControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/LastHundredMetersControls";
@@ -234,6 +235,10 @@ export function ChallengeControlsClient({ config }: ChallengeControlsClientProps
 
   if (sceneType === "three-accelerators") {
     return <ThreeAcceleratorsControls />;
+  }
+
+  if (sceneType === "gravity-launch") {
+    return <GravityLaunchControls />;
   }
 
   if (sceneType === "path-vs-shortcut") {

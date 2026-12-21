@@ -601,6 +601,17 @@ const ThreeAcceleratorsScene = dynamic(
   }
 );
 
+const GravityLaunchScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/falling-throwing-gravity/GravityLaunchScene"
+    ).then((mod) => mod.GravityLaunchScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const PathShortcutScene = dynamic(
   () =>
     import(
@@ -1009,6 +1020,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <ThreeAcceleratorsScene />
+      </div>
+    );
+  }
+
+  if (sceneType === "gravity-launch") {
+    return (
+      <div className="w-full h-full">
+        <GravityLaunchScene />
       </div>
     );
   }

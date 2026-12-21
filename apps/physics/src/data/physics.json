@@ -86,7 +86,17 @@
         {
           "topicId": "5",
           "topicName": "Falling & Throwing Straight Up (Gravity)",
-          "simulations": []
+          "simulations": [
+            {
+              "id": "sim-1",
+              "name": "Simulation 1",
+              "slug": "gravity-launch",
+              "title": "Gravity Launch: Drop, Toss & Balloon Release",
+              "description": "Master free-fall drops from a bridge, vertical toss peak height, and releasing objects from a rising hot-air balloon under gravity.",
+              "sceneType": "gravity-launch",
+              "simTopic": "gravity-launch"
+            }
+          ]
         },
         {
           "topicId": "6",

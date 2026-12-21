@@ -52,6 +52,7 @@ export function findTopic(subject: string, moduleSlug: string, topicSlug: string
     if (canonicalTopic === "average-speed-lab" && slug.includes("speed-velocity")) return true;
     if (canonicalTopic === "three-accelerators" && (slug.includes("acceleration-speeding-up") || t.topicId === "3")) return true;
     if (canonicalTopic === "1d-motion-deceleration" && (slug.includes("1d-motion") || slug.includes("constant-acceleration"))) return true;
+    if (canonicalTopic === "gravity-launch" && (slug.includes("falling-throwing") || t.topicId === "5")) return true;
     if (canonicalTopic === "relative-motion" && (slug.includes("relative-motion") || slug.includes("rain-man"))) return true;
     if (canonicalTopic === "vectors-river-rain" && (slug.includes("vectors") || slug.includes("rain") || slug.includes("moving-in-2d"))) return true;
     if ((canonicalTopic === "2d-projectiles" || canonicalTopic === "projectiles") && (slug.includes("projectile") || slug.includes("2d-projectile") || slug.includes("flat-ground")) && !slug.includes("inclined") && !slug.includes("slope")) return true;
@@ -105,6 +106,7 @@ const SCENE_DEFAULT_PARAMETERS: Record<string, Record<string, any>> = {
   "path-vs-shortcut": { rounds: 3 },
   "average-speed-lab": { rounds: 3 },
   "three-accelerators": { rounds: 3 },
+  "gravity-launch": { rounds: 3 },
   "emergency-stop": { initialSpeed: 15, safeDistance: 40, roadType: "dry", rounds: 3 },
   "last-hundred-meters": { initialSpeed: 0, targetTakeoffSpeed: 36, deckLength: 250, minAcceleration: 2.6, maxSafeAcceleration: 5.5, rounds: 3 },
   "decelerating-bullet": { initialVelocity: 400, block1Thickness: 8, block2Thickness: 6, rounds: 3 },
