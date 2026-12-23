@@ -612,6 +612,17 @@ const GravityLaunchScene = dynamic(
   }
 );
 
+const VariableForceScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/when-acceleration-keeps-changing/VariableForceScene"
+    ).then((mod) => mod.VariableForceScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const PathShortcutScene = dynamic(
   () =>
     import(
@@ -1028,6 +1039,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <GravityLaunchScene />
+      </div>
+    );
+  }
+
+  if (sceneType === "variable-force-lab") {
+    return (
+      <div className="w-full h-full">
+        <VariableForceScene />
       </div>
     );
   }

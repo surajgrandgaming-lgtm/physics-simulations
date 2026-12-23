@@ -101,7 +101,17 @@
         {
           "topicId": "6",
           "topicName": "When Acceleration Keeps Changing (Calculus)",
-          "simulations": []
+          "simulations": [
+            {
+              "id": "sim-1",
+              "name": "Simulation 1",
+              "slug": "variable-force-lab",
+              "title": "Variable-Force Lab: Rocket, Drag Boat & Spring",
+              "description": "Use calculus integration to predict rocket altitude under growing thrust a(t)=6t, boat stopping distance under drag a=-0.5v, and spring compression under a=-x.",
+              "sceneType": "variable-force-lab",
+              "simTopic": "variable-force-lab"
+            }
+          ]
         },
         {
           "topicId": "7",
