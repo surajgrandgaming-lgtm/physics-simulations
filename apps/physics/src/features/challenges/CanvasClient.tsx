@@ -623,6 +623,17 @@ const VariableForceScene = dynamic(
   }
 );
 
+const GraphToRoadScene = dynamic(
+  () =>
+    import(
+      "@/three/challenges/physics/reading-drawing-motion-graphs/GraphToRoadScene"
+    ).then((mod) => mod.GraphToRoadScene),
+  {
+    ssr: false,
+    loading: LoadingFallback,
+  }
+);
+
 const PathShortcutScene = dynamic(
   () =>
     import(
@@ -1047,6 +1058,14 @@ export default function CanvasClient({ config }: Props) {
     return (
       <div className="w-full h-full">
         <VariableForceScene />
+      </div>
+    );
+  }
+
+  if (sceneType === "graph-to-road-lab") {
+    return (
+      <div className="w-full h-full">
+        <GraphToRoadScene />
       </div>
     );
   }

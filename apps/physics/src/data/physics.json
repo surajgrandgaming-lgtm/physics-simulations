@@ -116,7 +116,17 @@
         {
           "topicId": "7",
           "topicName": "Reading & Drawing Motion Graphs",
-          "simulations": []
+          "simulations": [
+            {
+              "id": "sim-1",
+              "name": "Simulation 1",
+              "slug": "graph-to-road-lab",
+              "title": "Graph-to-Road Lab: Slope, Area & Catch-Up",
+              "description": "Connect x-t slope, v-t trapezoid area, and two-car catch-up graphs directly to live 3D cars on the road.",
+              "sceneType": "graph-to-road-lab",
+              "simTopic": "graph-to-road-lab"
+            }
+          ]
         },
         {
           "topicId": "8",

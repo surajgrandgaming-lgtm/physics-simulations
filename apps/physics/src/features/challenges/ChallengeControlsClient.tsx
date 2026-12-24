@@ -49,6 +49,7 @@ import { AverageSpeedControls } from "@/features/challenges/topics/physics/speed
 import { ThreeAcceleratorsControls } from "@/features/challenges/topics/physics/acceleration-speeding-up/ThreeAcceleratorsControls";
 import { GravityLaunchControls } from "@/features/challenges/topics/physics/falling-throwing-gravity/GravityLaunchControls";
 import { VariableForceControls } from "@/features/challenges/topics/physics/when-acceleration-keeps-changing/VariableForceControls";
+import { GraphToRoadControls } from "@/features/challenges/topics/physics/reading-drawing-motion-graphs/GraphToRoadControls";
 import { PathShortcutControls } from "@/features/challenges/topics/physics/rest-motion-distance-displacement/PathShortcutControls";
 import { EmergencyStopControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/EmergencyStopControls";
 import { LastHundredMetersControls } from "@/features/challenges/topics/physics/1d-motion-deceleration/LastHundredMetersControls";
@@ -244,6 +245,10 @@ export function ChallengeControlsClient({ config }: ChallengeControlsClientProps
 
   if (sceneType === "variable-force-lab") {
     return <VariableForceControls />;
+  }
+
+  if (sceneType === "graph-to-road-lab") {
+    return <GraphToRoadControls />;
   }
 
   if (sceneType === "path-vs-shortcut") {
