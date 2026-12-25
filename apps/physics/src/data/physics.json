@@ -125,6 +125,14 @@
               "description": "Connect x-t slope, v-t trapezoid area, and two-car catch-up graphs directly to live 3D cars on the road.",
               "sceneType": "graph-to-road-lab",
               "simTopic": "graph-to-road-lab"
+            },
+            {
+              "id": "interactive-1",
+              "name": "Interactive 1",
+              "category": "interactive",
+              "slug": "motion-graph-explorer",
+              "title": "Motion Graph Explorer",
+              "description": "Experiment with uniform speed, accelerating, and slowing down motion and understand Distance–Time and Velocity–Time graphs visually."
             }
           ]
         },

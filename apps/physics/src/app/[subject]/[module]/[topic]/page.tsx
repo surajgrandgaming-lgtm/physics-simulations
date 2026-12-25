@@ -1,11 +1,9 @@
-import Link from "next/link";
 import {
-  Gamepad2,
-  Play,
   Target,
   ClipboardList,
   Star,
 } from "lucide-react";
+import { TopicSimulationsTabs, TopicSimulationItem } from "./TopicSimulationsTabs";
 import physicsData from "@/data/physics.json";
 import { PageShell } from "@/components/ui/PageShell";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -34,14 +32,7 @@ export default async function TopicPage({ params }: Props) {
   });
 
   const title = topicData?.topicName ?? titleCaseSlug(topic);
-  const simulations = ((topicData as any)?.simulations || []) as {
-    id: string;
-    name: string;
-    slug: string;
-    title: string;
-    description: string;
-    sceneType?: string;
-  }[];
+  const simulations = ((topicData as any)?.simulations || []) as TopicSimulationItem[];
 
   const blurb =
     (topicData as any)?.coreConcept ??
@@ -85,53 +76,8 @@ export default async function TopicPage({ params }: Props) {
         </div>
       )}
 
-      {/* Simulations List */}
-      {simulations.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 mb-6 sm:mb-12">
-          {simulations.map((sim) => (
-            <div
-              key={sim.id}
-              className="glass-card glass-card-glow-cyan rounded-3xl p-6 sm:p-8 border border-cyan-500/30 flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border bg-cyan-500/10 border-cyan-500/30 text-cyan-400">
-                    {sim.name}
-                  </span>
-                  <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-cyan-400">
-                    <Gamepad2 className="w-5 h-5" />
-                  </div>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-cyan-300 transition-colors">
-                  {sim.title}
-                </h3>
-                <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6">
-                  {sim.description}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-white/5">
-                <Link
-                  href={`${base}/${sim.slug}`}
-                  className="w-full py-3 px-4 rounded-xl border font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all bg-cyan-500/15 border-cyan-500/40 text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.25)]"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Launch {sim.name}</span>
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="glass-panel rounded-3xl p-8 border border-white/10 text-center mb-6 sm:mb-12">
-          <Gamepad2 className="w-10 h-10 text-slate-500 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-white mb-1">No Simulations Yet</h3>
-          <p className="text-slate-400 text-sm">
-            Simulations for this topic are coming soon.
-          </p>
-        </div>
-      )}
+      {/* Simulations List with Two Tabs */}
+      <TopicSimulationsTabs simulations={simulations} base={base} />
 
       <StatStrip
         items={[
